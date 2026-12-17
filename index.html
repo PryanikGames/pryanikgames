@@ -76,14 +76,10 @@
       animation: floatSlow 7s ease-in-out 1.5s infinite;
     }
 
-    /* Плавная левитация, 3D-параллакс и свечение для центрального джойстика */
+    /* Плавная левитация и 3D-параллакс для центрального джойстика */
     @keyframes gamepadLevitate {
       0%, 100% { transform: translateY(0px) rotateZ(-1.2deg); }
       50% { transform: translateY(-14px) rotateZ(1.4deg); }
-    }
-    @keyframes pulseAura {
-      0%, 100% { opacity: 0.42; transform: translate(-50%, -50%) scale(0.96); }
-      50% { opacity: 0.8; transform: translate(-50%, -50%) scale(1.05); }
     }
     .gamepad-stage {
       perspective: 1100px;
@@ -96,9 +92,6 @@
       transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
       transform-style: preserve-3d;
       will-change: transform;
-    }
-    .gamepad-aura {
-      animation: pulseAura 4s ease-in-out infinite;
     }
 
     /* Зацикленная бегущая строка внутри наклонных лент */
@@ -150,6 +143,67 @@
       animation: hookSwing 3.2s ease-in-out infinite;
     }
 
+    /* Пробег 3D-заводной мышки справа налево по блоку «Веб игры» */
+    @keyframes mouseRunRightToLeft {
+      0% { transform: translateX(115%); }
+      100% { transform: translateX(-115%); }
+    }
+    .mouse-3d-runner {
+      animation: mouseRunRightToLeft 11s linear infinite;
+      will-change: transform;
+    }
+
+    /* Анимация 3D-мышки сверху блока: прибегает к букве «Р», хватает её и убегает */
+    @keyframes mouseStealCheeseRun {
+      0%   { left: 108%; opacity: 0; transform: translate(-50%, 0) scaleX(1); }
+      6%   { opacity: 1; }
+      40%  { left: 53%;  opacity: 1; transform: translate(-50%, 0) scaleX(1); }
+      48%  { left: 51%;  opacity: 1; transform: translate(-50%, -8px) scaleX(1); }
+      88%  { left: -12%; opacity: 1; transform: translate(-50%, 0) scaleX(1); }
+      94%  { opacity: 0; }
+      100% { left: -12%; opacity: 0; transform: translate(-50%, 0) scaleX(1); }
+    }
+    .mouse-cheese-heist {
+      animation: mouseStealCheeseRun 9s linear infinite;
+      will-change: left, transform;
+    }
+    @keyframes cheeseLetterSteal {
+      0%, 40%  { opacity: 1; transform: scale(1) rotate(0deg); }
+      44%      { opacity: 0; transform: scale(0.4) rotate(-18deg); }
+      89%      { opacity: 0; transform: scale(0.4) rotate(12deg); }
+      95%, 100%{ opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+    .cheese-letter-r {
+      animation: cheeseLetterSteal 9s linear infinite;
+      transform-origin: center;
+      display: inline-block;
+    }
+    @keyframes carriedCheeseVisibility {
+      0%, 40%  { opacity: 0; transform: scale(0.5); }
+      43%, 88% { opacity: 1; transform: scale(1) rotate(-8deg); }
+      92%, 100%{ opacity: 0; transform: scale(0.5); }
+    }
+    .carried-cheese-badge {
+      animation: carriedCheeseVisibility 9s linear infinite;
+    }
+
+    /* Анимации для 2D заводной мышки из игры */
+    @keyframes keySpin2D {
+      0%, 100% { transform: scaleY(1); }
+      50% { transform: scaleY(0.22); }
+    }
+    @keyframes mouseWaddle2D {
+      0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
+      50% { transform: translateY(-5px) rotate(1.5deg); }
+    }
+    .mouse-2d-waddle {
+      animation: mouseWaddle2D 0.34s ease-in-out infinite;
+    }
+    .mouse-2d-key {
+      transform-origin: 120px 60px;
+      animation: keySpin2D 0.38s linear infinite;
+    }
+
     /* Подсветка кнопок только при нажатии */
     .btn-press-glow {
       transition: transform 0.12s ease, background-color 0.2s ease, box-shadow 0.15s ease, border-color 0.2s ease;
@@ -172,7 +226,7 @@
     .crumb-float-3 { animation: crumbFloat 3.8s ease-in-out 1.7s infinite; }
   </style>
 </head>
-<body class="antialiased selection:bg-pryanik-gold selection:text-black">
+<body class="antialiased bg-[#121215] text-[#F5F5F7] selection:bg-pryanik-gold selection:text-black">
 
   <!-- ВЕРХНЯЯ НАВИГАЦИЯ -->
   <header class="sticky top-0 z-50 backdrop-blur-md bg-[#121215]/90 border-b border-white/[0.06]">
@@ -204,7 +258,7 @@
       </a>
 
       <!-- Центральная панель навигации -->
-      <nav id="top-nav-menu" class="flex items-center gap-0.5 sm:gap-1 p-1 sm:p-1.5 rounded-xl bg-[#1E1E24] border border-white/[0.08] shadow-lg overflow-x-auto max-w-[54vw] sm:max-w-none">
+      <nav id="top-nav-menu" class="flex items-center gap-0.5 sm:gap-1 p-1 sm:p-1.5 rounded-xl bg-[#1C1C22] border border-white/[0.08] shadow-lg overflow-x-auto max-w-[54vw] sm:max-w-none">
         <a href="#home" data-nav-target="home" class="nav-pill-link px-2.5 sm:px-5 py-1.5 sm:py-2 rounded-lg bg-pryanik-gold text-black font-bold text-[11px] sm:text-xs tracking-wide transition-all duration-300 whitespace-nowrap">
           Главная
         </a>
@@ -233,203 +287,124 @@
     </div>
   </header>
 
-  <!-- ПЕРВЫЙ ЭКРАН (HERO) -->
-  <section id="home" class="relative pt-8 sm:pt-12 pb-16 sm:pb-24 overflow-hidden">
-    <div class="pointer-events-none absolute top-24 left-1/2 -translate-x-1/2 w-[560px] h-[340px] rounded-full bg-pryanik-gold/10 blur-[130px]"></div>
-
+  <!-- ПЕРВЫЙ ЭКРАН (HERO) — строго тёмный фон без жёлтых засветов -->
+  <section id="home" class="relative pt-8 sm:pt-12 pb-16 sm:pb-24 overflow-hidden bg-[#121215]">
     <div class="max-w-7xl mx-auto px-4 sm:px-8 relative">
       <!-- Двухстрочный гигантский заголовок на заднем плане -->
       <div class="relative z-0 text-center select-none pointer-events-none pt-2 sm:pt-4">
-        <h1 class="hero-solid-text text-[14.5vw] sm:text-[13.5vw] lg:text-[156px]">
+        <h1 class="hero-solid-text text-[14vw] sm:text-[13vw] lg:text-[152px]">
           PRYANIK
         </h1>
-        <div class="hero-outline-text text-[14.5vw] sm:text-[13.5vw] lg:text-[156px] -mt-1 sm:-mt-3">
+        <div class="hero-outline-text text-[14vw] sm:text-[13vw] lg:text-[152px] -mt-1 sm:-mt-3">
           GAMES
         </div>
       </div>
 
-      <!-- Центральный жёлтый геймпад-пряник: более пухлый, округлый и объёмный с мягким надкусом -->
-      <div class="relative z-10 -mt-[14vw] sm:-mt-[12.5vw] lg:-mt-[162px] flex justify-center gamepad-stage" id="hero-gamepad-stage">
-        <div class="gamepad-aura pointer-events-none absolute top-1/2 left-1/2 w-[260px] sm:w-[410px] lg:w-[510px] h-[180px] sm:h-[260px] rounded-full bg-pryanik-gold/25 blur-3xl"></div>
-
-        <div class="relative w-[315px] sm:w-[460px] lg:w-[570px] gamepad-levitate group">
+      <!-- Центральный жёлтый джойстик-пряник (компактная непухлая версия, на телефоне не перекрывает GAMES) -->
+      <div class="relative z-10 mt-3 sm:-mt-[9vw] lg:-mt-[156px] flex justify-center gamepad-stage" id="hero-gamepad-stage">
+        <div class="relative w-[275px] sm:w-[415px] lg:w-[515px] gamepad-levitate group">
           <div id="gamepad-tilt-wrapper" class="gamepad-tilt-card">
-            <svg id="pryanik-gamepad-svg" viewBox="0 0 800 570" class="w-full h-auto drop-shadow-[0_28px_48px_rgba(0,0,0,0.9)] select-none" aria-label="Жёлтый джойстик-пряник PRYANIK GAMES">
+            <svg id="pryanik-gamepad-svg" viewBox="0 0 760 540" class="w-full h-auto drop-shadow-[0_26px_44px_rgba(0,0,0,0.88)] select-none" aria-label="Жёлтый джойстик-пряник PRYANIK GAMES">
               <defs>
-                <!-- Пухлый объёмный градиент корпуса геймпада -->
-                <radialGradient id="pryanikBodyGrad" cx="46%" cy="32%" r="68%">
-                  <stop offset="0%" stop-color="#FEF9C3"/>
-                  <stop offset="32%" stop-color="#FACC15"/>
-                  <stop offset="76%" stop-color="#EAB308"/>
-                  <stop offset="100%" stop-color="#B45309"/>
-                </radialGradient>
-
-                <!-- Тень нижней пухлой толщи корпуса -->
-                <linearGradient id="pryanikShellDepth" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stop-color="#92400E"/>
-                  <stop offset="100%" stop-color="#451A03"/>
+                <linearGradient id="pryanikBodyGrad" x1="15%" y1="10%" x2="85%" y2="90%">
+                  <stop offset="0%" stop-color="#FDE047"/>
+                  <stop offset="50%" stop-color="#FACC15"/>
+                  <stop offset="100%" stop-color="#EAB308"/>
                 </linearGradient>
 
-                <!-- Объёмный блик для пухлых рукояток -->
-                <radialGradient id="puffHighlight" cx="45%" cy="35%" r="55%">
-                  <stop offset="0%" stop-color="#FEF9C3" stop-opacity="0.55"/>
-                  <stop offset="100%" stop-color="#FACC15" stop-opacity="0"/>
-                </radialGradient>
-
-                <!-- Градиент утопленных зон кнопок и стиков -->
-                <radialGradient id="recessWellGrad" cx="50%" cy="45%" r="55%">
-                  <stop offset="0%" stop-color="#78350F" stop-opacity="0.6"/>
-                  <stop offset="75%" stop-color="#CA8A04" stop-opacity="0.35"/>
-                  <stop offset="100%" stop-color="#FEF08A" stop-opacity="0.25"/>
-                </radialGradient>
-
-                <!-- Градиент чёрных глянцево-матовых кнопок и стиков -->
-                <radialGradient id="darkButtonGrad" cx="35%" cy="30%" r="68%">
-                  <stop offset="0%" stop-color="#52525B"/>
-                  <stop offset="45%" stop-color="#18181B"/>
-                  <stop offset="100%" stop-color="#09090B"/>
-                </radialGradient>
-
-                <!-- Мягкий округлый надкус в правом верхнем углу (без острых углов) -->
                 <mask id="cookieBiteMask">
-                  <rect x="0" y="0" width="800" height="570" fill="#FFFFFF"/>
-                  <circle cx="534" cy="116" r="28" fill="#000000"/>
-                  <circle cx="574" cy="134" r="30" fill="#000000"/>
-                  <circle cx="610" cy="164" r="29" fill="#000000"/>
-                  <circle cx="634" cy="200" r="24" fill="#000000"/>
-                  <circle cx="566" cy="96" r="26" fill="#000000"/>
-                  <circle cx="612" cy="118" r="30" fill="#000000"/>
-                  <circle cx="648" cy="154" r="28" fill="#000000"/>
+                  <rect x="0" y="0" width="760" height="540" fill="#FFFFFF"/>
+                  <circle cx="515" cy="112" r="26" fill="#000000"/>
+                  <circle cx="552" cy="128" r="28" fill="#000000"/>
+                  <circle cx="585" cy="156" r="27" fill="#000000"/>
+                  <circle cx="606" cy="190" r="22" fill="#000000"/>
+                  <circle cx="545" cy="96" r="24" fill="#000000"/>
+                  <circle cx="586" cy="116" r="28" fill="#000000"/>
+                  <circle cx="618" cy="148" r="26" fill="#000000"/>
                 </mask>
               </defs>
 
-              <g transform="rotate(-5 400 285)">
+              <g transform="rotate(-7 380 275)">
                 <g mask="url(#cookieBiteMask)">
-                  <!-- Задние курки (Triggers L2/R2) -->
-                  <path d="M164 128 C180 86, 244 80, 282 96 L292 126 L158 136 Z" fill="#18181B"/>
-                  <path d="M636 128 C620 86, 556 80, 518 96 L508 126 L642 136 Z" fill="#18181B"/>
+                  <!-- Бамперы -->
+                  <path d="M170 132 C195 104, 245 102, 285 118 L275 144 L162 152 Z" fill="#CA8A04"/>
+                  <path d="M590 132 C565 104, 515 102, 475 118 L485 144 L598 152 Z" fill="#CA8A04"/>
 
-                  <!-- Округлые пухлые бамперы (Bumpers L1/R1) -->
-                  <path d="M148 138 C172 102, 250 98, 300 116 L308 140 L142 154 Z" fill="#A16207" stroke="#FDE047" stroke-width="1.8"/>
-                  <path d="M652 138 C628 102, 550 98, 500 116 L492 140 L658 154 Z" fill="#A16207" stroke="#FDE047" stroke-width="1.8"/>
+                  <!-- Основной изящный силуэт геймпада -->
+                  <path d="M188 134
+                           C236 124, 300 132, 380 132
+                           C460 132, 524 124, 572 134
+                           C626 146, 662 216, 676 318
+                           C686 392, 652 444, 608 448
+                           C566 452, 536 408, 504 360
+                           C478 322, 442 312, 380 312
+                           C318 312, 282 322, 256 360
+                           C224 408, 194 452, 152 448
+                           C108 444, 74 392, 84 318
+                           C98 216, 134 146, 188 134 Z"
+                        fill="url(#pryanikBodyGrad)" stroke="#FEF08A" stroke-width="3"/>
 
-                  <!-- Нижний пухлый 3D-слой толщины геймпада -->
-                  <path d="M180 124
-                           C236 108, 308 116, 400 116
-                           C492 116, 564 108, 620 124
-                           C694 144, 734 248, 746 392
-                           C754 476, 706 530, 646 530
-                           C592 530, 558 474, 524 410
-                           C498 364, 466 354, 400 354
-                           C334 354, 302 364, 276 410
-                           C242 474, 208 530, 154 530
-                           C94 530, 46 476, 54 392
-                           C66 248, 106 144, 180 124 Z"
-                        fill="url(#pryanikShellDepth)"/>
-
-                  <!-- Основной пухлый эргономичный 3D-корпус геймпада -->
-                  <path d="M180 108
-                           C236 92, 308 100, 400 100
-                           C492 100, 564 92, 620 108
-                           C694 128, 734 232, 746 376
-                           C754 460, 706 514, 646 514
-                           C592 514, 558 458, 524 394
-                           C498 348, 466 338, 400 338
-                           C334 338, 302 348, 276 394
-                           C242 458, 208 514, 154 514
-                           C94 514, 46 460, 54 376
-                           C66 232, 106 128, 180 108 Z"
-                        fill="url(#pryanikBodyGrad)" stroke="#FEF9C3" stroke-width="2.8"/>
-
-                  <!-- Мягкие объёмные блики на левой и правой рукоятках ("пухлость") -->
-                  <ellipse cx="144" cy="340" rx="56" ry="118" transform="rotate(14 144 340)" fill="url(#puffHighlight)"/>
-                  <ellipse cx="656" cy="340" rx="56" ry="118" transform="rotate(-14 656 340)" fill="url(#puffHighlight)"/>
-
-                  <!-- Плавные анатомические контуры рукояток -->
-                  <path d="M242 126 C276 212, 266 304, 208 416" fill="none" stroke="#A16207" stroke-width="2.4" opacity="0.45"/>
-                  <path d="M558 126 C524 212, 534 304, 592 416" fill="none" stroke="#A16207" stroke-width="2.4" opacity="0.45"/>
-
-                  <!-- Светодиодная полоса / тачпад в верхней центральной части -->
-                  <path d="M320 104 L480 104 L468 172 C466 181, 457 186, 446 186 L354 186 C343 186, 334 181, 332 172 Z"
-                        fill="#CA8A04" opacity="0.32" stroke="#A16207" stroke-width="1.8"/>
-                  <rect x="350" y="110" width="100" height="4.5" rx="2.25" fill="#FEF9C3" opacity="0.9"/>
-
-                  <!-- Верхний мягкий блик пластика -->
-                  <path d="M200 118 C268 108, 532 108, 600 118" fill="none" stroke="#FEF9C3" stroke-width="4" stroke-linecap="round" opacity="0.75"/>
+                  <path d="M205 144 C265 136, 495 136, 555 144" fill="none" stroke="#FEF9C3" stroke-width="4" stroke-linecap="round" opacity="0.7"/>
                 </g>
 
-                <!-- Мягкая объёмная внутренняя корочка вдоль дуг откуса -->
-                <path d="M512 132 A28 28 0 0 0 554 148 A30 30 0 0 0 590 176 A29 29 0 0 0 622 204"
-                      fill="none" stroke="#92400E" stroke-width="5" stroke-linecap="round" opacity="0.85"/>
-
-                <!-- Утопленная площадка и 3D-крестовина (D-Pad) слева -->
-                <g transform="translate(206, 226)">
-                  <circle cx="0" cy="0" r="54" fill="url(#recessWellGrad)" stroke="#A16207" stroke-width="1.5"/>
-                  <path d="M-15 -39 H15 V-15 H39 V15 H15 V39 H-15 V15 H-39 V-15 H-15 Z"
-                        fill="url(#darkButtonGrad)" stroke="#09090B" stroke-width="3" stroke-linejoin="round"/>
-                  <polygon points="0,-32 -5,-24 5,-24" fill="#52525B"/>
-                  <polygon points="0,32 -5,24 5,24" fill="#52525B"/>
-                  <polygon points="-32,0 -24,-5 -24,5" fill="#52525B"/>
-                  <polygon points="32,0 24,-5 24,5" fill="#52525B"/>
-                  <circle cx="0" cy="0" r="6" fill="#09090B"/>
+                <!-- Чёрная крестовина слева -->
+                <g transform="translate(215, 224)">
+                  <path d="M-13 -36 H13 V-13 H36 V13 H13 V36 H-13 V13 H-36 V-13 H-13 Z"
+                        fill="#121215" stroke="#121215" stroke-width="4" stroke-linejoin="round"/>
+                  <circle cx="0" cy="0" r="5" fill="#27272A"/>
                 </g>
 
-                <!-- Утопленная площадка и 4 объёмные чёрные кнопки справа -->
-                <g transform="translate(592, 226)">
-                  <circle cx="0" cy="0" r="56" fill="url(#recessWellGrad)" stroke="#A16207" stroke-width="1.5"/>
-                  <circle cx="0" cy="-30" r="15" fill="#09090B"/>
-                  <circle cx="0" cy="-31.5" r="14" fill="url(#darkButtonGrad)" stroke="#3F3F46" stroke-width="1.2"/>
-                  <circle cx="30" cy="0" r="15" fill="#09090B"/>
-                  <circle cx="30" cy="-1.5" r="14" fill="url(#darkButtonGrad)" stroke="#3F3F46" stroke-width="1.2"/>
-                  <circle cx="0" cy="30" r="15" fill="#09090B"/>
-                  <circle cx="0" cy="28.5" r="14" fill="url(#darkButtonGrad)" stroke="#3F3F46" stroke-width="1.2"/>
-                  <circle cx="-30" cy="0" r="15" fill="#09090B"/>
-                  <circle cx="-30" cy="-1.5" r="14" fill="url(#darkButtonGrad)" stroke="#3F3F46" stroke-width="1.2"/>
+                <!-- 4 чёрные кнопки справа (тоже откусаны по маске укуса) -->
+                <g mask="url(#cookieBiteMask)">
+                  <g transform="translate(538, 224)" fill="#121215">
+                    <circle cx="0" cy="-27" r="14"/>
+                    <circle cx="27" cy="0" r="14"/>
+                    <circle cx="0" cy="27" r="14"/>
+                    <circle cx="-27" cy="0" r="14"/>
+                  </g>
                 </g>
 
-                <!-- Системные кнопки Share / Options и центральная кнопка Home -->
-                <rect x="312" y="138" width="12" height="23" rx="6" fill="url(#darkButtonGrad)" stroke="#09090B" stroke-width="1.5"/>
-                <rect x="476" y="138" width="12" height="23" rx="6" fill="url(#darkButtonGrad)" stroke="#09090B" stroke-width="1.5"/>
-                <circle cx="400" cy="232" r="14" fill="url(#darkButtonGrad)" stroke="#A16207" stroke-width="2"/>
-                <circle cx="400" cy="232" r="6.5" fill="none" stroke="#FACC15" stroke-width="1.6" opacity="0.85"/>
+                <!-- Две центральные кнопки -->
+                <rect x="342" y="206" width="22" height="9" rx="4.5" fill="#121215"/>
+                <rect x="396" y="206" width="22" height="9" rx="4.5" fill="#121215"/>
 
                 <!-- ЛЕВЫЙ ЧЁРНЫЙ СТИК (следит за курсором) -->
-                <g transform="translate(308, 304)">
-                  <circle cx="0" cy="0" r="39" fill="url(#recessWellGrad)" stroke="#A16207" stroke-width="1.6"/>
-                  <circle cx="0" cy="0" r="33" fill="#09090B"/>
+                <g transform="translate(296, 286)">
+                  <circle cx="0" cy="0" r="35" fill="#CA8A04" opacity="0.55"/>
+                  <circle cx="0" cy="0" r="31" fill="#18181B"/>
                   <g id="gamepad-stick-left" style="transition: transform 0.08s ease-out;">
-                    <circle cx="0" cy="0" r="26" fill="url(#darkButtonGrad)" stroke="#3F3F46" stroke-width="2"/>
-                    <circle cx="0" cy="0" r="18" fill="#18181B" stroke="#27272A" stroke-width="1.5"/>
-                    <circle cx="-6" cy="-6" r="4.5" fill="#71717A" opacity="0.55"/>
+                    <circle cx="0" cy="0" r="24" fill="#09090B" stroke="#27272A" stroke-width="2.5"/>
+                    <circle cx="0" cy="0" r="16" fill="none" stroke="#3F3F46" stroke-width="1.5"/>
+                    <circle cx="-6" cy="-6" r="4" fill="#3F3F46" opacity="0.6"/>
                   </g>
                 </g>
 
                 <!-- ПРАВЫЙ ЧЁРНЫЙ СТИК (следит за курсором) -->
-                <g transform="translate(492, 304)">
-                  <circle cx="0" cy="0" r="39" fill="url(#recessWellGrad)" stroke="#A16207" stroke-width="1.6"/>
-                  <circle cx="0" cy="0" r="33" fill="#09090B"/>
+                <g transform="translate(464, 286)">
+                  <circle cx="0" cy="0" r="35" fill="#CA8A04" opacity="0.55"/>
+                  <circle cx="0" cy="0" r="31" fill="#18181B"/>
                   <g id="gamepad-stick-right" style="transition: transform 0.08s ease-out;">
-                    <circle cx="0" cy="0" r="26" fill="url(#darkButtonGrad)" stroke="#3F3F46" stroke-width="2"/>
-                    <circle cx="0" cy="0" r="18" fill="#18181B" stroke="#27272A" stroke-width="1.5"/>
-                    <circle cx="-6" cy="-6" r="4.5" fill="#71717A" opacity="0.55"/>
+                    <circle cx="0" cy="0" r="24" fill="#09090B" stroke="#27272A" stroke-width="2.5"/>
+                    <circle cx="0" cy="0" r="16" fill="none" stroke="#3F3F46" stroke-width="1.5"/>
+                    <circle cx="-6" cy="-6" r="4" fill="#3F3F46" opacity="0.6"/>
                   </g>
                 </g>
 
-                <!-- Мягкие округлые пряничные кусочки у места укуса -->
-                <g fill="#FACC15" stroke="#FEF9C3" stroke-width="1.2">
-                  <path d="M578 96 C588 89, 602 95, 599 106 C596 115, 582 116, 576 107 Z">
+                <!-- Разлетающиеся пряничные кусочки -->
+                <g fill="#FACC15">
+                  <path d="M556 96 C564 90, 576 94, 574 104 C572 112, 560 113, 554 106 Z">
                     <animateTransform attributeName="transform" type="translate" values="0,0; 5,-7; 0,0" dur="3.4s" repeatCount="indefinite"/>
                   </path>
-                  <path d="M620 116 C630 109, 644 117, 639 128 C634 137, 620 135, 617 125 Z">
+                  <path d="M594 114 C603 108, 615 115, 611 125 C607 133, 594 132, 591 123 Z">
                     <animateTransform attributeName="transform" type="translate" values="0,0; 8,-5; 0,0" dur="4.1s" repeatCount="indefinite"/>
                   </path>
-                  <path d="M652 154 C662 149, 673 157, 668 167 C663 175, 650 171, 648 162 Z">
+                  <path d="M624 148 C633 144, 643 151, 638 160 C634 167, 622 164, 620 156 Z">
                     <animateTransform attributeName="transform" type="translate" values="0,0; 7,4; 0,0" dur="3.7s" repeatCount="indefinite"/>
                   </path>
-                  <circle cx="606" cy="80" r="5.5">
+                  <circle cx="582" cy="82" r="5.5">
                     <animateTransform attributeName="transform" type="translate" values="0,0; 4,-8; 0,0" dur="3s" repeatCount="indefinite"/>
                   </circle>
-                  <circle cx="658" cy="120" r="4.5">
+                  <circle cx="628" cy="118" r="4.5">
                     <animateTransform attributeName="transform" type="translate" values="0,0; 9,-3; 0,0" dur="4.4s" repeatCount="indefinite"/>
                   </circle>
                 </g>
@@ -440,7 +415,7 @@
       </div>
 
       <!-- Нижняя линия Hero -->
-      <div class="relative z-20 -mt-4 sm:-mt-10 flex flex-col sm:flex-row items-center justify-between gap-6">
+      <div class="relative z-20 -mt-2 sm:-mt-8 flex flex-col sm:flex-row items-center justify-between gap-6">
         <div class="flex flex-wrap items-center justify-center sm:justify-start gap-3">
           <button type="button" onclick="openContactModal()"
             class="btn-press-glow px-7 py-3.5 rounded-xl bg-pryanik-gold hover:bg-pryanik-goldRich text-black font-extrabold text-sm tracking-wide">
@@ -458,8 +433,8 @@
     </div>
   </section>
 
-  <!-- ЗАЦИКЛЕННЫЕ ПЕРЕКРЕЩИВАЮЩИЕСЯ ФИРМЕННЫЕ ЛЕНТЫ (с наклонными чертами вместо квадратов) -->
-  <div class="relative py-12 sm:py-16 overflow-hidden select-none">
+  <!-- ЗАЦИКЛЕННЫЕ ПЕРЕКРЕЩИВАЮЩИЕСЯ ФИРМЕННЫЕ ЛЕНТЫ -->
+  <div class="relative py-12 sm:py-16 overflow-hidden select-none bg-[#121215]">
     <div class="-mx-10 bg-pryanik-goldDark/90 text-black py-3.5 transform -rotate-2 shadow-xl border-y border-black/20">
       <div class="ribbon-track-right font-display font-extrabold text-xs sm:text-sm uppercase tracking-widest">
         <div class="flex items-center gap-8 pr-8 shrink-0">
@@ -518,9 +493,9 @@
   </div>
 
   <!-- ЕДИНЫЙ БЛОК «ПРОЕКТЫ»: BUILDSIM + АТМОСФЕРА ИГРЫ -->
-  <section id="projects" class="relative py-10 sm:py-16 overflow-hidden">
+  <section id="projects" class="relative py-10 sm:py-16 overflow-hidden bg-[#121215]">
     <!-- Движущийся строительный автокран на всю высоту блока BuildSim -->
-    <div class="pointer-events-none select-none absolute inset-0 z-0 opacity-25 overflow-hidden flex items-end" aria-hidden="true">
+    <div class="pointer-events-none select-none absolute inset-0 z-0 opacity-20 overflow-hidden flex items-end" aria-hidden="true">
       <div class="crane-bg-mover h-full w-auto aspect-[640/420] flex items-end">
         <svg viewBox="0 0 640 420" preserveAspectRatio="xMidYMax meet" class="h-full w-auto drop-shadow-[0_16px_32px_rgba(0,0,0,0.7)]">
           <defs>
@@ -529,64 +504,19 @@
               <stop offset="100%" stop-color="#CA8A04"/>
             </linearGradient>
           </defs>
-
-          <!-- Подъёмная стрела автокрана (то поднимается, то опускается) -->
+          <!-- Силуэт автокрана -->
+          <rect x="40" y="310" width="230" height="44" rx="8" fill="#1C1C22" stroke="url(#craneGoldGrad)" stroke-width="3"/>
+          <path d="M220 310 L270 310 L282 268 L220 268 Z" fill="#1C1C22" stroke="url(#craneGoldGrad)" stroke-width="3"/>
+          <circle cx="88" cy="364" r="24" fill="#121215" stroke="url(#craneGoldGrad)" stroke-width="4"/>
+          <circle cx="152" cy="364" r="24" fill="#121215" stroke="url(#craneGoldGrad)" stroke-width="4"/>
+          <circle cx="242" cy="364" r="24" fill="#121215" stroke="url(#craneGoldGrad)" stroke-width="4"/>
           <g class="crane-boom-group">
-            <g stroke="url(#craneGoldGrad)" stroke-width="5" stroke-linejoin="round" fill="none">
-              <polygon points="158,274 515,54 525,70 182,292" fill="rgba(250,204,21,0.14)"/>
-              <!-- Решётчатые перекладины стрелы -->
-              <line x1="215" y1="239" x2="230" y2="260"/>
-              <line x1="270" y1="205" x2="285" y2="226"/>
-              <line x1="325" y1="171" x2="340" y2="192"/>
-              <line x1="380" y1="137" x2="395" y2="158"/>
-              <line x1="435" y1="103" x2="450" y2="124"/>
-              <line x1="485" y1="72" x2="498" y2="90"/>
-            </g>
-
-            <!-- Оголовок стрелы -->
-            <circle cx="518" cy="62" r="10" fill="#1C1C22" stroke="#FACC15" stroke-width="3"/>
-
-            <!-- Качающийся трос, крюк и бетонная плита -->
+            <path d="M150 282 L515 62 L528 80 L166 300 Z" fill="url(#craneGoldGrad)" opacity="0.85"/>
             <g class="crane-hook-swing">
-              <line x1="518" y1="72" x2="518" y2="188" stroke="#FDE047" stroke-width="3" stroke-dasharray="6 3"/>
-              <rect x="506" y="186" width="24" height="16" rx="3" fill="#FACC15"/>
-              <path d="M518 202 C528 202, 530 216, 519 220 C512 222, 508 217, 511 212" fill="none" stroke="#FACC15" stroke-width="4" stroke-linecap="round"/>
-              <!-- Строительная плита на стропах -->
-              <line x1="518" y1="220" x2="476" y2="248" stroke="#FDE047" stroke-width="2.2"/>
-              <line x1="518" y1="220" x2="560" y2="248" stroke="#FDE047" stroke-width="2.2"/>
-              <rect x="466" y="248" width="104" height="20" rx="3" fill="#27272A" stroke="#FACC15" stroke-width="2.5"/>
+              <line x1="515" y1="62" x2="515" y2="188" stroke="#FACC15" stroke-width="3" stroke-dasharray="6 4"/>
+              <rect x="478" y="188" width="74" height="32" rx="4" fill="#1C1C22" stroke="#FACC15" stroke-width="3"/>
             </g>
           </g>
-
-          <!-- Гидравлический цилиндр подъёма стрелы -->
-          <line x1="255" y1="292" x2="322" y2="215" stroke="#EAB308" stroke-width="8" stroke-linecap="round"/>
-
-          <!-- Поворотная башня и кабина крановщика -->
-          <rect x="142" y="254" width="76" height="52" rx="6" fill="#1C1C22" stroke="#FACC15" stroke-width="3"/>
-          <rect x="180" y="262" width="28" height="22" rx="3" fill="#FACC15" opacity="0.35"/>
-          <rect x="112" y="272" width="34" height="34" rx="4" fill="#CA8A04"/>
-
-          <!-- Шасси грузовика -->
-          <rect x="65" y="306" width="380" height="30" rx="5" fill="#27272A" stroke="#FACC15" stroke-width="2.5"/>
-          <!-- Опорные аутригеры -->
-          <rect x="92" y="332" width="16" height="40" rx="2" fill="#CA8A04"/>
-          <rect x="82" y="368" width="36" height="7" rx="2" fill="#FACC15"/>
-          <rect x="322" y="332" width="16" height="40" rx="2" fill="#CA8A04"/>
-          <rect x="312" y="368" width="36" height="7" rx="2" fill="#FACC15"/>
-
-          <!-- Передняя кабина грузовика (смотрит вправо) -->
-          <path d="M368 306 L368 242 L424 242 L448 274 L448 306 Z" fill="url(#craneGoldGrad)" stroke="#FEF08A" stroke-width="2.5"/>
-          <polygon points="410,250 422,250 440,272 410,272" fill="#121215"/>
-
-          <!-- Колёса автокрана -->
-          <g fill="#121215" stroke="#FACC15" stroke-width="4">
-            <circle cx="145" cy="348" r="26"/><circle cx="145" cy="348" r="9" fill="#FACC15"/>
-            <circle cx="215" cy="348" r="26"/><circle cx="215" cy="348" r="9" fill="#FACC15"/>
-            <circle cx="402" cy="348" r="26"/><circle cx="402" cy="348" r="9" fill="#FACC15"/>
-          </g>
-
-          <!-- Линия стройплощадки под колёсами -->
-          <line x1="15" y1="376" x2="625" y2="376" stroke="#FACC15" stroke-width="2.5" stroke-dasharray="16 10" opacity="0.55"/>
         </svg>
       </div>
     </div>
@@ -627,19 +557,21 @@
               </p>
 
               <div class="flex flex-wrap items-center gap-3">
-                <a href="#contact" class="btn-press-glow flex-1 sm:flex-initial px-6 py-3 rounded-xl bg-pryanik-gold hover:bg-pryanik-goldRich text-black font-extrabold text-xs sm:text-sm text-center">
+                <a href="#contact" class="btn-press-glow w-full sm:w-auto px-6 py-3 rounded-xl bg-pryanik-gold hover:bg-pryanik-goldRich text-black font-extrabold text-xs sm:text-sm text-center">
                   Следить за релизом
                 </a>
               </div>
             </div>
           </div>
 
-          <!-- Разделитель и нижняя галерея кадров из игры -->
+          <!-- Разделитель и нижний блок кадров из игры -->
           <div class="mt-8 pt-8 border-t border-white/[0.08]">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-5">
               <div>
-                <span class="text-[11px] font-bold uppercase tracking-widest text-pryanik-gold">Атмосфера игры</span>
-                <h4 class="font-display font-bold text-base sm:text-lg uppercase text-white mt-0.5">
+                <span class="text-[11px] font-bold uppercase tracking-widest text-pryanik-gold">
+                  Атмосфера игры
+                </span>
+                <h4 class="font-display font-bold text-base sm:text-xl uppercase text-white mt-0.5">
                   Кадры со стройплощадки BuildSim
                 </h4>
               </div>
@@ -648,7 +580,7 @@
               </p>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               <div class="relative rounded-xl overflow-hidden aspect-video bg-[#121215] border border-white/[0.06] cursor-pointer group" onclick="openLightbox('img-shot1')">
                 <img id="img-shot1" src="img/shot-1.jpg" alt="BuildSim — Кадр со стройплощадки 1" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
               </div>
@@ -657,7 +589,7 @@
                 <img id="img-shot2" src="img/shot-2.jpg" alt="BuildSim — Кадр со стройплощадки 2" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
               </div>
 
-              <div class="relative rounded-xl overflow-hidden aspect-video bg-[#121215] border border-white/[0.06] cursor-pointer group" onclick="openLightbox('img-shot3')">
+              <div class="relative rounded-xl overflow-hidden aspect-video bg-[#121215] border border-white/[0.06] cursor-pointer group sm:col-span-2 lg:col-span-1" onclick="openLightbox('img-shot3')">
                 <img id="img-shot3" src="img/shot-3.jpg" alt="BuildSim — Кадр со стройплощадки 3" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
               </div>
             </div>
@@ -667,174 +599,235 @@
     </div>
   </section>
 
-  <!-- СЕКЦИЯ «О НАС» (фигурная плашка в форме джойстика) -->
-  <section id="about" class="py-10 sm:py-16">
+  <!-- ПОЛНОЭКРАННЫЙ БЛОК «ВЕБ ИГРЫ»: ЗАВОДНАЯ МЫШКА (сплошной фон + 3D-мышка прибегает к слову «ИГРЫ» и забирает букву-сыр «Р») -->
+  <section id="web-games" class="relative w-full min-h-[600px] sm:min-h-[680px] flex items-center overflow-hidden bg-[#121215] border-y border-white/[0.06]">
+    <!-- Сплошной фоновый скриншот игры «Заводная мышка» -->
+    <img id="img-mouse-bg" src="img/mouse-bg.jpg" alt="Заводная мышка — фон игры"
+         class="absolute inset-0 w-full h-full object-cover opacity-55" />
+    <!-- Тёмный градиент поверх фото для высокой читаемости окон с текстом -->
+    <div class="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#121215]/85 via-[#121215]/45 to-[#121215]/90" aria-hidden="true"></div>
+
+    <!-- Бегущая СВЕРХУ справа налево 3D-заводная мышка (Three.js), которая прибегает к слову «ИГРЫ» и забирает букву-сыр «Р» -->
+    <div class="pointer-events-none absolute inset-x-0 top-1 sm:top-3 z-30 overflow-hidden h-[125px] sm:h-[150px]" aria-hidden="true">
+      <div class="mouse-cheese-heist absolute top-0 w-[190px] sm:w-[230px] h-full flex items-center justify-center">
+        <!-- Пойманная буква-сыр «Р», которую мышка уносит -->
+        <div class="carried-cheese-badge absolute left-2 sm:left-4 top-6 sm:top-8 z-20 drop-shadow-[0_6px_12px_rgba(0,0,0,0.75)]">
+          <svg viewBox="0 0 64 72" class="w-8 h-9 sm:w-10 sm:h-11">
+            <path d="M8 4 H38 C53 4 60 13 60 25 C60 37 53 46 38 46 H24 V68 H8 Z M24 18 V32 H36 C42 32 45 29 45 25 C45 21 42 18 36 18 Z"
+                  fill="#FACC15" stroke="#B45309" stroke-width="3" stroke-linejoin="round"/>
+            <circle cx="16" cy="54" r="4" fill="#D97706"/>
+            <circle cx="16" cy="14" r="3" fill="#D97706"/>
+            <circle cx="48" cy="36" r="3.5" fill="#D97706"/>
+          </svg>
+        </div>
+        <!-- 2D заводная мышка точно как в игре (вид сверху, бежит влево) -->
+        <div id="mouse-2d-container" class="w-full h-full flex items-center justify-center">
+          <svg viewBox="0 0 180 120" class="w-[125px] sm:w-[155px] h-auto drop-shadow-[0_10px_18px_rgba(0,0,0,0.6)] mouse-2d-waddle" aria-label="2D заводная мышка">
+            <!-- Заводной чёрный ключик сзади -->
+            <g class="mouse-2d-key">
+              <rect x="116" y="54" width="22" height="12" rx="4" fill="#0E0E10"/>
+              <circle cx="144" cy="48" r="10.5" fill="none" stroke="#0E0E10" stroke-width="6.5"/>
+              <circle cx="144" cy="72" r="10.5" fill="none" stroke="#0E0E10" stroke-width="6.5"/>
+            </g>
+
+            <!-- Основное тело и заострённая мордочка с тёмно-бордовым контуром -->
+            <path d="M122 60
+                     C122 33, 98 20, 74 20
+                     C56 20, 34 38, 16 54
+                     C12 57.5, 12 62.5, 16 66
+                     C34 82, 56 100, 74 100
+                     C98 100, 122 87, 122 60 Z"
+                  fill="#936841" stroke="#650B21" stroke-width="4.2" stroke-linejoin="round"/>
+
+            <!-- Верхнее тёмно-коричневое ушко -->
+            <path d="M78 24 C66 10, 46 18, 48 36 C49 44, 62 49, 73 43 C80 39, 82 30, 78 24 Z"
+                  fill="#663C12" stroke="#650B21" stroke-width="3.6" stroke-linejoin="round"/>
+
+            <!-- Нижнее тёмно-коричневое ушко -->
+            <path d="M78 96 C66 110, 46 102, 48 84 C49 76, 62 71, 73 77 C80 81, 82 90, 78 96 Z"
+                  fill="#663C12" stroke="#650B21" stroke-width="3.6" stroke-linejoin="round"/>
+
+            <!-- Чёрные глазки-бусинки -->
+            <ellipse cx="44" cy="48" rx="6.2" ry="4.8" transform="rotate(-18 44 48)" fill="#161618"/>
+            <ellipse cx="44" cy="72" rx="6.2" ry="4.8" transform="rotate(18 44 72)" fill="#161618"/>
+
+            <!-- Чёрный носик -->
+            <ellipse cx="17" cy="60" rx="5.2" ry="6.6" fill="#161618"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Контент блока «ВЕБ ИГРЫ» поверх сплошного фона игры -->
+    <div class="relative z-20 max-w-7xl mx-auto px-4 sm:px-8 pt-28 sm:pt-36 pb-16 sm:pb-20 w-full">
+      <!-- Заголовок «ВЕБ ИГРЫ» с буквой «Р» в виде сыра -->
+      <div class="text-center mb-10 sm:mb-12">
+        <h2 class="font-display font-black text-3xl sm:text-5xl uppercase tracking-wider text-white flex items-center justify-center gap-x-3 sm:gap-x-4 flex-wrap drop-shadow-[0_6px_18px_rgba(0,0,0,0.85)]">
+          <span>ВЕБ</span>
+          <span class="inline-flex items-center">
+            <span>ИГ</span>
+            <span class="cheese-letter-r mx-0.5 inline-flex items-center justify-center align-middle" title="Буква Р в виде сыра">
+              <svg viewBox="0 0 64 72" class="w-8 h-9 sm:w-12 sm:h-14 drop-shadow-[0_6px_14px_rgba(0,0,0,0.75)]">
+                <path d="M8 4 H38 C53 4 60 13 60 25 C60 37 53 46 38 46 H24 V68 H8 Z M24 18 V32 H36 C42 32 45 29 45 25 C45 21 42 18 36 18 Z"
+                      fill="#FACC15" stroke="#B45309" stroke-width="3" stroke-linejoin="round"/>
+                <circle cx="16" cy="54" r="4" fill="#D97706"/>
+                <circle cx="16" cy="14" r="3" fill="#D97706"/>
+                <circle cx="48" cy="36" r="3.5" fill="#D97706"/>
+              </svg>
+            </span>
+            <span>Ы</span>
+          </span>
+        </h2>
+        <p class="mt-3 text-zinc-200 text-xs sm:text-sm uppercase tracking-widest font-semibold drop-shadow">
+          Мини-игры прямо в браузере
+        </p>
+      </div>
+
+      <!-- Полупрозрачные окна с описанием игры «Заводная мышка» -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch max-w-5xl mx-auto">
+        <!-- Главное окно с описанием -->
+        <div class="lg:col-span-7 rounded-2xl bg-[#121215]/82 backdrop-blur-md border border-pryanik-gold/30 p-6 sm:p-8 shadow-2xl flex flex-col justify-between">
+          <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-pryanik-gold/20 text-pryanik-gold text-xs font-bold mb-4">
+              <span class="inline-block w-2 h-2 rounded-full bg-pryanik-gold animate-pulse"></span>
+              <span>Доступна • Веб-версия / 2D-головоломка</span>
+            </div>
+            <h3 class="font-display font-black text-2xl sm:text-3xl text-white mb-3">
+              Заводная мышка
+            </h3>
+            <p class="text-zinc-200 text-sm sm:text-base leading-relaxed mb-6">
+              2D-головоломка с видом сверху и простым управлением на таймингах: <strong class="text-pryanik-gold">«нажал и удержал — мышка едет вперёд, отпустил — стоит и вращается вокруг своей оси»</strong>. Проведите механическую мышку к кусочку сыра мимо стен, ловушек и движущихся препятствий.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <a href="https://vk.ru/pryanik.games" target="_blank" rel="noopener noreferrer"
+              class="btn-press-glow px-6 py-3 rounded-xl bg-pryanik-gold hover:bg-pryanik-goldRich text-black font-extrabold text-xs sm:text-sm inline-flex items-center justify-center">
+              Играть в ВК
+            </a>
+          </div>
+        </div>
+
+        <!-- Правое окно с особенностями игры -->
+        <div class="lg:col-span-5 rounded-2xl bg-[#121215]/78 backdrop-blur-md border border-white/10 p-6 sm:p-7 shadow-2xl flex flex-col justify-center gap-4">
+          <h4 class="font-display font-bold text-sm sm:text-base uppercase tracking-wider text-pryanik-gold">
+            Что внутри игры
+          </h4>
+          <ul class="space-y-3 text-sm text-zinc-200">
+            <li class="flex items-start gap-2.5">
+              <span class="text-pryanik-gold font-black mt-0.5">◆</span>
+              <span>Сбор шестерёнок на уровнях и открытие новых обликов</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="text-pryanik-gold font-black mt-0.5">◆</span>
+              <span>Динамичные уровни с ловушками и движущимися препятствиями</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="text-pryanik-gold font-black mt-0.5">◆</span>
+              <span>Управление одной кнопкой — идеально для ПК и телефона</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- СЕКЦИЯ «О НАС» (адаптивная плашка-джойстик + объёмные 3D-звёзды) -->
+  <section id="about" class="relative z-20 py-14 sm:py-20 bg-[#121215] overflow-hidden">
     <div class="max-w-7xl mx-auto px-4 sm:px-8">
-      <div class="relative max-w-5xl mx-auto min-h-[420px] sm:min-h-[470px] flex items-center justify-center pt-14 pb-24 sm:pt-16 sm:pb-28 px-8 sm:px-24">
-        <!-- Фигурная подложка-геймпад на заднем плане -->
-        <div class="pointer-events-none select-none absolute inset-0 z-0 flex items-center justify-center" aria-hidden="true">
-          <svg viewBox="0 0 1100 620" preserveAspectRatio="none" class="w-full h-full drop-shadow-[0_28px_50px_rgba(0,0,0,0.88)]">
+      <div class="relative max-w-4xl mx-auto flex items-center justify-center py-12 sm:py-16 px-6 sm:px-14">
+
+        <!-- Адаптивный фоновый джойстик для мобильных экранов -->
+        <svg viewBox="0 0 360 300" preserveAspectRatio="none"
+             class="md:hidden pointer-events-none select-none absolute inset-0 w-full h-full drop-shadow-[0_18px_36px_rgba(0,0,0,0.85)]"
+             aria-hidden="true">
+          <defs>
+            <linearGradient id="aboutPadMobileGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#22222A"/>
+              <stop offset="55%" stop-color="#1A1A21"/>
+  <!-- СЕКЦИЯ «О НАС» (без фоновой плашки, надпись в стиле пряника + 3D-звёзды и крошки) -->
+  <section id="about" class="relative z-20 py-14 sm:py-24 bg-[#121215] overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-8">
+      <div class="relative max-w-4xl mx-auto flex items-center justify-center py-6 sm:py-10 px-2 sm:px-14">
+
+        <!-- Левая объёмная многогранная 3D-звезда (адаптивный размер) -->
+        <div class="hidden sm:block absolute -left-2 md:-left-8 lg:-left-16 top-1/2 -translate-y-1/2 w-24 md:w-32 lg:w-44 pointer-events-none animate-float-slow z-10" aria-hidden="true">
+          <svg viewBox="0 0 200 200" class="w-full h-auto drop-shadow-[0_18px_36px_rgba(250,204,21,0.28)]">
             <defs>
-              <linearGradient id="aboutGamepadBg" x1="15%" y1="0%" x2="85%" y2="100%">
-                <stop offset="0%" stop-color="#24242C"/>
-                <stop offset="50%" stop-color="#1C1C22"/>
-                <stop offset="100%" stop-color="#16161B"/>
+              <linearGradient id="starFacetLightL" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FFFFFF"/>
+                <stop offset="45%" stop-color="#FEF08A"/>
+                <stop offset="100%" stop-color="#FACC15"/>
               </linearGradient>
-              <linearGradient id="aboutBumperGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#CA8A04" stop-opacity="0.35"/>
-                <stop offset="50%" stop-color="#FACC15" stop-opacity="0.65"/>
-                <stop offset="100%" stop-color="#CA8A04" stop-opacity="0.35"/>
+              <linearGradient id="starFacetDarkL" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#EAB308"/>
+                <stop offset="55%" stop-color="#71717A"/>
+                <stop offset="100%" stop-color="#18181B"/>
               </linearGradient>
             </defs>
-
-            <!-- Верхние курки/бамперы геймпада -->
-            <path d="M180 68 C220 26, 320 22, 390 40 L405 66 L168 82 Z" fill="url(#aboutBumperGrad)"/>
-            <path d="M920 68 C880 26, 780 22, 710 40 L695 66 L932 82 Z" fill="url(#aboutBumperGrad)"/>
-
-            <!-- Основной силуэт геймпада с увеличенной центральной зоной под текст -->
-            <path d="M210 58
-                     C300 44, 420 52, 550 52
-                     C680 52, 800 44, 890 58
-                     C995 78, 1055 215, 1078 430
-                     C1092 552, 1020 606, 925 606
-                     C838 606, 782 548, 728 492
-                     C690 452, 636 442, 550 442
-                     C464 442, 410 452, 372 492
-                     C318 548, 262 606, 175 606
-                     C80 606, 8 552, 22 430
-                     C45 215, 105 78, 210 58 Z"
-                  fill="url(#aboutGamepadBg)" stroke="rgba(250,204,21,0.28)" stroke-width="2.5"/>
-
-            <!-- Декоративная контурная подсветка тачпада сверху -->
-            <path d="M415 54 L685 54 L668 88 C664 96, 654 100, 640 100 L460 100 C446 100, 436 96, 432 88 Z"
-                  fill="none" stroke="rgba(250,204,21,0.16)" stroke-width="1.8"/>
-
-            <!-- Декоративные круги стиков на рукоятках -->
-            <circle cx="235" cy="462" r="44" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="2"/>
-            <circle cx="235" cy="462" r="26" fill="rgba(18,18,21,0.45)" stroke="rgba(250,204,21,0.12)" stroke-width="1.5"/>
-            <circle cx="865" cy="462" r="44" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="2"/>
-            <circle cx="865" cy="462" r="26" fill="rgba(18,18,21,0.45)" stroke="rgba(250,204,21,0.12)" stroke-width="1.5"/>
+            <circle cx="100" cy="100" r="76" fill="none" stroke="#FACC15" stroke-opacity="0.22" stroke-width="1.5" stroke-dasharray="6 6"/>
+            <polygon points="100,10 100,100 124,76" fill="url(#starFacetLightL)"/>
+            <polygon points="100,10 100,100 76,76" fill="#E4E4E7"/>
+            <polygon points="190,100 100,100 124,76" fill="url(#starFacetDarkL)"/>
+            <polygon points="190,100 100,100 124,124" fill="url(#starFacetLightL)"/>
+            <polygon points="100,190 100,100 124,124" fill="url(#starFacetDarkL)"/>
+            <polygon points="100,190 100,100 76,124" fill="#A16207"/>
+            <polygon points="10,100 100,100 76,124" fill="url(#starFacetDarkL)"/>
+            <polygon points="10,100 100,100 76,76" fill="url(#starFacetLightL)"/>
+            <circle cx="100" cy="100" r="6" fill="#FFFFFF" opacity="0.9"/>
           </svg>
         </div>
 
-        <!-- Левая эффектная многогранная 3D-звезда с золотым ореолом -->
-        <div class="hidden md:block absolute left-6 lg:left-12 top-1/2 -translate-y-1/2 w-28 lg:w-36 pointer-events-none animate-float-slow z-10">
-          <svg viewBox="0 0 240 240" class="w-full h-auto drop-shadow-[0_22px_38px_rgba(0,0,0,0.85)]">
+        <!-- Правая объёмная многогранная 3D-звезда (адаптивный размер) -->
+        <div class="hidden sm:block absolute -right-2 md:-right-8 lg:-right-16 top-1/2 -translate-y-1/2 w-24 md:w-32 lg:w-44 pointer-events-none animate-float-delayed z-10" aria-hidden="true">
+          <svg viewBox="0 0 200 200" class="w-full h-auto drop-shadow-[0_18px_36px_rgba(250,204,21,0.28)]">
             <defs>
-              <radialGradient id="starGlowLeft" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="#FACC15" stop-opacity="0.35"/>
-                <stop offset="70%" stop-color="#FACC15" stop-opacity="0.06"/>
-                <stop offset="100%" stop-color="#FACC15" stop-opacity="0"/>
-              </radialGradient>
-              <linearGradient id="facetGoldLight" x1="0%" y1="0%" x2="100%" y2="100%">
+              <linearGradient id="starFacetLightR" x1="0%" y1="0%" x2="100%" y2="100%">
                 <stop offset="0%" stop-color="#FEF9C3"/>
                 <stop offset="50%" stop-color="#FACC15"/>
                 <stop offset="100%" stop-color="#CA8A04"/>
               </linearGradient>
-              <linearGradient id="facetGoldDark" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#A16207"/>
-                <stop offset="100%" stop-color="#27272A"/>
-              </linearGradient>
-              <linearGradient id="facetChrome" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#FFFFFF"/>
-                <stop offset="55%" stop-color="#D4D4D8"/>
-                <stop offset="100%" stop-color="#52525B"/>
+              <linearGradient id="starFacetDarkR" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#D4D4D8"/>
+                <stop offset="55%" stop-color="#52525B"/>
+                <stop offset="100%" stop-color="#18181B"/>
               </linearGradient>
             </defs>
-            <!-- Мягкое золотое сияние за звездой -->
-            <circle cx="120" cy="120" r="105" fill="url(#starGlowLeft)"/>
-            <!-- Тонкие декоративные орбитальные кольца -->
-            <ellipse cx="120" cy="120" rx="92" ry="30" transform="rotate(-28 120 120)" fill="none" stroke="#FACC15" stroke-width="1.2" stroke-dasharray="4 6" opacity="0.45"/>
-
-            <!-- Вторичные диагональные лучи второго плана -->
-            <polygon points="120,120 74,74 96,108" fill="#71717A"/>
-            <polygon points="120,120 74,74 108,96" fill="#E4E4E7"/>
-            <polygon points="120,120 166,74 132,96" fill="#FDE047"/>
-            <polygon points="120,120 166,74 144,108" fill="#A16207"/>
-            <polygon points="120,120 166,166 144,132" fill="#CA8A04"/>
-            <polygon points="120,120 166,166 132,144" fill="#3F3F46"/>
-            <polygon points="120,120 74,166 108,144" fill="#52525B"/>
-            <polygon points="120,120 74,166 96,132" fill="#A1A1AA"/>
-
-            <!-- Главные 4 объёмные грани-луча с чётким ребром светотени -->
-            <!-- Верхний луч -->
-            <polygon points="120,14 120,120 98,98" fill="url(#facetChrome)"/>
-            <polygon points="120,14 142,98 120,120" fill="url(#facetGoldLight)"/>
-            <!-- Правый луч -->
-            <polygon points="226,120 120,120 142,98" fill="url(#facetGoldLight)"/>
-            <polygon points="226,120 142,142 120,120" fill="url(#facetGoldDark)"/>
-            <!-- Нижний луч -->
-            <polygon points="120,226 120,120 142,142" fill="url(#facetGoldDark)"/>
-            <polygon points="120,226 98,142 120,120" fill="#3F3F46"/>
-            <!-- Левый луч -->
-            <polygon points="14,120 120,120 98,142" fill="#71717A"/>
-            <polygon points="14,120 98,98 120,120" fill="url(#facetChrome)"/>
-
-            <!-- Центральный ювелирный блик -->
-            <circle cx="120" cy="120" r="8" fill="#FEF9C3"/>
-            <circle cx="120" cy="120" r="4" fill="#FFFFFF"/>
-            <!-- Искры вокруг -->
-            <polygon points="56,46 59,54 67,57 59,60 56,68 53,60 45,57 53,54" fill="#FACC15"/>
-            <circle cx="184" cy="182" r="3" fill="#FEF08A"/>
+            <circle cx="100" cy="100" r="78" fill="none" stroke="#FACC15" stroke-opacity="0.2" stroke-width="1.5" stroke-dasharray="4 8"/>
+            <polygon points="100,12 100,100 122,74" fill="url(#starFacetLightR)"/>
+            <polygon points="100,12 100,100 78,74" fill="#F4F4F5"/>
+            <polygon points="178,56 100,100 122,74" fill="url(#starFacetDarkR)"/>
+            <polygon points="178,144 100,100 122,126" fill="url(#starFacetLightR)"/>
+            <polygon points="100,188 100,100 122,126" fill="url(#starFacetDarkR)"/>
+            <polygon points="100,188 100,100 78,126" fill="#CA8A04"/>
+            <polygon points="22,144 100,100 78,126" fill="url(#starFacetDarkR)"/>
+            <polygon points="22,56 100,100 78,74" fill="url(#starFacetLightR)"/>
+            <circle cx="100" cy="100" r="6" fill="#FEF08A" opacity="0.95"/>
           </svg>
         </div>
 
-        <!-- Правая эффектная многогранная 3D-звезда с золотым ореолом -->
-        <div class="hidden md:block absolute right-6 lg:right-12 top-1/2 -translate-y-1/2 w-28 lg:w-36 pointer-events-none animate-float-delayed z-10">
-          <svg viewBox="0 0 240 240" class="w-full h-auto drop-shadow-[0_22px_38px_rgba(0,0,0,0.85)]">
-            <defs>
-              <radialGradient id="starGlowRight" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="#FACC15" stop-opacity="0.38"/>
-                <stop offset="70%" stop-color="#EAB308" stop-opacity="0.07"/>
-                <stop offset="100%" stop-color="#FACC15" stop-opacity="0"/>
-              </radialGradient>
-              <linearGradient id="facetGoldRightLight" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#FEF9C3"/>
-                <stop offset="45%" stop-color="#FACC15"/>
-                <stop offset="100%" stop-color="#B45309"/>
-              </linearGradient>
-              <linearGradient id="facetChromeRight" x1="100%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stop-color="#FFFFFF"/>
-                <stop offset="50%" stop-color="#D4D4D8"/>
-                <stop offset="100%" stop-color="#3F3F46"/>
-              </linearGradient>
-            </defs>
-            <circle cx="120" cy="120" r="105" fill="url(#starGlowRight)"/>
-            <ellipse cx="120" cy="120" rx="92" ry="30" transform="rotate(28 120 120)" fill="none" stroke="#FACC15" stroke-width="1.2" stroke-dasharray="4 6" opacity="0.45"/>
+        <!-- Центральный контент без фоновой плашки -->
+        <div class="relative z-20 max-w-[600px] mx-auto text-center">
+          <!-- Декоративная звезда и крошки для мобильной версии (над заголовком) -->
+          <div class="sm:hidden flex items-center justify-center gap-4 mb-3 pointer-events-none" aria-hidden="true">
+            <span class="w-2.5 h-2.5 rounded-full bg-pryanik-gold crumb-float-1"></span>
+            <svg viewBox="0 0 200 200" class="w-10 h-10 drop-shadow-[0_8px_16px_rgba(250,204,21,0.35)]">
+              <polygon points="100,10 100,100 124,76" fill="#FEF08A"/>
+              <polygon points="100,10 100,100 76,76" fill="#E4E4E7"/>
+              <polygon points="190,100 100,100 124,76" fill="#71717A"/>
+              <polygon points="190,100 100,100 124,124" fill="#FACC15"/>
+              <polygon points="100,190 100,100 124,124" fill="#52525B"/>
+              <polygon points="100,190 100,100 76,124" fill="#A16207"/>
+              <polygon points="10,100 100,100 76,124" fill="#52525B"/>
+              <polygon points="10,100 100,100 76,76" fill="#FEF08A"/>
+            </svg>
+            <span class="w-2 h-2 rounded-full bg-amber-500 crumb-float-2"></span>
+          </div>
 
-            <!-- Объёмные 6-лучевые грани с чередованием золота и хрома -->
-            <!-- Луч 1 (верх) -->
-            <polygon points="120,16 120,120 103,92" fill="url(#facetChromeRight)"/>
-            <polygon points="120,16 137,92 120,120" fill="url(#facetGoldRightLight)"/>
-            <!-- Луч 2 (верх-право) -->
-            <polygon points="210,68 120,120 137,92" fill="url(#facetGoldRightLight)"/>
-            <polygon points="210,68 153,120 120,120" fill="#92400E"/>
-            <!-- Луч 3 (низ-право) -->
-            <polygon points="210,172 120,120 153,120" fill="#CA8A04"/>
-            <polygon points="210,172 137,148 120,120" fill="#27272A"/>
-            <!-- Луч 4 (низ) -->
-            <polygon points="120,224 120,120 137,148" fill="#52525B"/>
-            <polygon points="120,224 103,148 120,120" fill="#A1A1AA"/>
-            <!-- Луч 5 (низ-лево) -->
-            <polygon points="30,172 120,120 103,148" fill="#71717A"/>
-            <polygon points="30,172 87,120 120,120" fill="url(#facetChromeRight)"/>
-            <!-- Луч 6 (верх-лево) -->
-            <polygon points="30,68 120,120 87,120" fill="url(#facetChromeRight)"/>
-            <polygon points="30,68 103,92 120,120" fill="#FDE047"/>
-
-            <circle cx="120" cy="120" r="8" fill="#FEF9C3"/>
-            <circle cx="120" cy="120" r="4" fill="#FFFFFF"/>
-            <polygon points="184,44 187,52 195,55 187,58 184,66 181,58 173,55 181,52" fill="#FACC15"/>
-            <circle cx="54" cy="184" r="3" fill="#FEF08A"/>
-          </svg>
-        </div>
-
-        <!-- Центральный текст «О НАС» строго внутри центральной части джойстика -->
-        <div class="relative z-10 w-full max-w-[540px] mx-auto text-center flex flex-col items-center justify-center">
-          <h2 class="font-display font-black text-2xl sm:text-3xl lg:text-4xl uppercase tracking-wider text-white mb-4">
+          <h2 class="font-display font-black text-2xl sm:text-4xl uppercase tracking-wider text-pryanik-gold mb-6">
             О НАС
           </h2>
-          <p class="text-zinc-300 text-xs sm:text-sm lg:text-base leading-relaxed">
+
+          <p class="text-zinc-200 text-sm sm:text-base lg:text-lg leading-relaxed px-2 sm:px-0">
             <strong class="text-pryanik-gold font-semibold">PRYANIK GAMES</strong> — инди-студия, создающая игры с душой. Мы уважаем время игрока, поэтому делаем ставку на глубокий, увлекательный геймплей и живые интерактивные миры без лишней рутины. Мы открыто делимся процессом разработки с комьюнити и превращаем создание каждой игры в общую историю с игроками.
           </p>
         </div>
@@ -842,12 +835,12 @@
     </div>
   </section>
 
-  <!-- БЛОК КОМЬЮНИТИ И ОБРАТНОЙ СВЯЗИ В КОНЦЕ САЙТА (дизайнерская плашка с фирменным скосом и пряничными крошками) -->
-  <section id="community" class="py-10 sm:py-16">
+  <!-- БЛОК КОМЬЮНИТИ И ОБРАТНОЙ СВЯЗИ В КОНЦЕ САЙТА (дизайнерская плашка со скосом и крошками, без жёлтого фонового ореола) -->
+  <section id="community" class="py-10 sm:py-16 bg-[#121215]">
     <div id="contact" class="max-w-7xl mx-auto px-4 sm:px-8">
       <div class="relative max-w-6xl mx-auto">
         <!-- Декоративные парящие пряничные крошки вокруг карточки -->
-        <svg viewBox="0 0 120 120" class="pointer-events-none select-none absolute -top-7 -right-3 sm:-right-6 w-20 sm:w-28 h-20 sm:h-28 z-20 drop-shadow-[0_10px_20px_rgba(250,204,21,0.28)]" aria-hidden="true">
+        <svg viewBox="0 0 120 120" class="pointer-events-none select-none absolute -top-7 -right-3 sm:-right-6 w-20 sm:w-28 h-20 sm:h-28 z-20 drop-shadow-[0_10px_20px_rgba(0,0,0,0.75)]" aria-hidden="true">
           <path class="crumb-float-1" d="M36 22 C46 15, 62 20, 59 33 C56 44, 40 46, 33 36 Z" fill="#FACC15" stroke="#FEF08A" stroke-width="1.5"/>
           <path class="crumb-float-2" d="M74 44 C85 38, 99 47, 94 59 C89 69, 74 68, 70 56 Z" fill="#EAB308" stroke="#FEF08A" stroke-width="1.2"/>
           <circle class="crumb-float-3" cx="64" cy="18" r="6" fill="#FDE047"/>
@@ -855,25 +848,24 @@
           <path class="crumb-float-3" d="M84 78 C91 74, 100 80, 96 88 C92 94, 82 92, 80 84 Z" fill="#CA8A04"/>
         </svg>
 
-        <!-- Декоративная золотая смещённая рамка на заднем плане -->
-        <div class="pointer-events-none absolute -inset-1.5 sm:-inset-2 bg-gradient-to-r from-pryanik-gold/30 via-pryanik-gold/10 to-pryanik-gold/35 community-designer-card opacity-75" aria-hidden="true"></div>
+        <!-- Жёлтая контурная обводка по всему скошенному периметру плашки -->
+        <div class="pointer-events-none absolute -inset-[2px] bg-gradient-to-br from-[#FEF08A] via-[#FACC15] to-[#A16207] community-designer-card" aria-hidden="true"></div>
 
-        <!-- Основная дизайнерская плашка комьюнити -->
-        <div class="relative community-designer-card bg-gradient-to-br from-[#212129] via-[#191920] to-[#131318] p-7 sm:p-12 overflow-hidden shadow-2xl">
-          <!-- Фоновая архитектурная сетка и золотой акцент -->
-          <div class="pointer-events-none absolute inset-0 opacity-20"
-               style="background-image: linear-gradient(to right, rgba(250,204,21,0.14) 1px, transparent 1px), linear-gradient(to bottom, rgba(250,204,21,0.14) 1px, transparent 1px); background-size: 36px 36px;"
+        <!-- Основная дизайнерская плашка комьюнити (строго тёмный графит) -->
+        <div class="relative community-designer-card bg-gradient-to-br from-[#212129] via-[#191920] to-[#141419] p-7 sm:p-12 overflow-hidden shadow-2xl">
+          <!-- Фоновая архитектурная сетка -->
+          <div class="pointer-events-none absolute inset-0 opacity-15"
+               style="background-image: linear-gradient(to right, rgba(255,255,255,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.08) 1px, transparent 1px); background-size: 36px 36px;"
                aria-hidden="true"></div>
-          <div class="pointer-events-none absolute -right-16 -bottom-16 w-72 h-72 rounded-full bg-pryanik-gold/12 blur-3xl" aria-hidden="true"></div>
 
-          <!-- Диагональная золотая полоса на скошенном правом верхнем углу -->
-          <div class="pointer-events-none absolute top-0 right-0 w-16 h-16 overflow-hidden" aria-hidden="true">
-            <div class="w-24 h-1.5 bg-pryanik-gold rotate-45 translate-x-2 translate-y-5 shadow-[0_0_12px_rgba(250,204,21,0.8)]"></div>
+          <!-- Двойной золотой акцент на скошенном правом верхнем углу -->
+          <div class="pointer-events-none absolute top-0 right-0 w-20 h-20 overflow-hidden" aria-hidden="true">
+            <div class="w-28 h-[2px] bg-pryanik-gold/80 rotate-45 translate-x-1 translate-y-6"></div>
           </div>
 
           <!-- Фирменные угловые видоискатели -->
-          <span class="pointer-events-none absolute top-3.5 left-3.5 w-5 h-5 border-t-2 border-l-2 border-pryanik-gold/70" aria-hidden="true"></span>
-          <span class="pointer-events-none absolute bottom-3.5 right-3.5 w-5 h-5 border-b-2 border-r-2 border-pryanik-gold/70" aria-hidden="true"></span>
+          <span class="pointer-events-none absolute top-4 left-4 w-5 h-5 border-t-2 border-l-2 border-pryanik-gold" aria-hidden="true"></span>
+          <span class="pointer-events-none absolute bottom-4 right-4 w-5 h-5 border-b-2 border-r-2 border-pryanik-gold" aria-hidden="true"></span>
 
           <!-- Небольшие декоративные крошки внутри карточки -->
           <svg viewBox="0 0 180 60" class="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 sm:left-14 sm:translate-x-0 w-36 h-12 opacity-45" aria-hidden="true">
@@ -899,10 +891,10 @@
                 class="btn-press-glow w-full sm:w-auto px-7 py-3.5 rounded-xl bg-pryanik-gold hover:bg-pryanik-goldRich text-black font-extrabold text-sm">
                 Добавить в вишлист BuildSim
               </button>
-              <button type="button" onclick="showToast('Открываем официальный Discord-сервер PRYANIK GAMES!')"
-                class="btn-press-glow w-full sm:w-auto px-6 py-3.5 rounded-xl bg-[#24242D] hover:bg-[#2E2E38] text-zinc-200 border border-white/15 font-bold text-xs sm:text-sm">
+              <a href="https://discord.gg/FCuTUznvB" target="_blank" rel="noopener noreferrer"
+                class="btn-press-glow w-full sm:w-auto px-6 py-3.5 rounded-xl bg-[#24242D] hover:bg-[#2E2E38] text-zinc-200 border border-white/15 font-bold text-xs sm:text-sm text-center">
                 Зайти в Discord
-              </button>
+              </a>
             </div>
           </div>
         </div>
@@ -910,8 +902,8 @@
     </div>
   </section>
 
-  <!-- ПОДВАЛ С 6 КЛИКАБЕЛЬНЫМИ ЛОГОТИПАМИ СОЦСЕТЕЙ (без круглых рамок) -->
-  <footer class="border-t border-white/[0.06] py-8 mt-6">
+  <!-- ПОДВАЛ С 6 КЛИКАБЕЛЬНЫМИ ЛОГОТИПАМИ СОЦСЕТЕЙ -->
+  <footer class="border-t border-white/[0.06] py-8 mt-6 bg-[#121215]">
     <div class="max-w-7xl mx-auto px-4 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-5 text-xs text-zinc-500">
       <div class="flex items-center gap-2.5">
         <span class="font-display font-black text-pryanik-gold">PRYANIK GAMES</span>
@@ -919,45 +911,24 @@
       </div>
 
       <div class="flex flex-wrap items-center justify-center gap-3" aria-label="Социальные сети студии PRYANIK GAMES">
-        <a href="https://discord.com" target="_blank" rel="noopener noreferrer" aria-label="Discord PRYANIK GAMES" title="Discord"
+        <a href="https://discord.gg/FCuTUznvB" target="_blank" rel="noopener noreferrer" aria-label="Discord PRYANIK GAMES" title="Discord"
            class="btn-press-glow w-10 h-10 rounded-xl bg-[#1C1C22] border border-white/10 hover:border-pryanik-gold text-zinc-300 hover:text-pryanik-gold flex items-center justify-center">
           <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
           </svg>
         </a>
 
-        <a href="https://vk.com" target="_blank" rel="noopener noreferrer" aria-label="VK PRYANIK GAMES" title="ВКонтакте"
+        <a href="https://vk.ru/pryanik.games" target="_blank" rel="noopener noreferrer" aria-label="VK PRYANIK GAMES" title="ВКонтакте"
            class="btn-press-glow w-10 h-10 rounded-xl bg-[#1C1C22] border border-white/10 hover:border-pryanik-gold text-zinc-300 hover:text-pryanik-gold flex items-center justify-center">
           <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M13.162 18.994c.609 0 .858-.406.851-.915-.031-1.917.714-2.949 2.059-1.604 1.488 1.488 1.796 2.519 3.603 2.519h3.2c.808 0 1.126-.26 1.126-.668 0-.863-1.421-2.386-2.625-3.504-1.686-1.565-1.765-1.602-.313-3.486 1.801-2.339 4.157-5.336 2.073-5.336h-3.981c-.772 0-.828.435-1.103 1.083-.995 2.347-2.886 5.387-3.604 4.922-.751-.485-.407-2.406-.35-5.261.015-.754.011-1.271-1.141-1.539-.629-.145-1.241-.205-1.809-.205-2.273 0-3.841.953-2.95 1.119 1.571.293 1.42 3.692 1.054 5.16-.638 2.556-3.036-2.024-4.035-4.305-.241-.548-.315-.974-1.175-.974h-3.255c-.492 0-.787.16-.787.516 0 .602 2.96 6.72 5.786 9.77 2.756 2.975 5.48 2.708 7.376 2.708z"/>
           </svg>
         </a>
 
-        <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" aria-label="YouTube PRYANIK GAMES" title="YouTube"
+        <a href="https://www.youtube.com/@ConstructionSimulatorGame" target="_blank" rel="noopener noreferrer" aria-label="YouTube PRYANIK GAMES" title="YouTube"
            class="btn-press-glow w-10 h-10 rounded-xl bg-[#1C1C22] border border-white/10 hover:border-pryanik-gold text-zinc-300 hover:text-pryanik-gold flex items-center justify-center">
           <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
-          </svg>
-        </a>
-
-        <a href="https://store.steampowered.com" target="_blank" rel="noopener noreferrer" aria-label="Steam PRYANIK GAMES" title="Steam"
-           class="btn-press-glow w-10 h-10 rounded-xl bg-[#1C1C22] border border-white/10 hover:border-pryanik-gold text-zinc-300 hover:text-pryanik-gold flex items-center justify-center">
-          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.605 0 11.979 0zM7.54 18.21l-1.473-.61c.262.543.714.999 1.314 1.25 1.297.539 2.793-.076 3.332-1.375.263-.63.264-1.319.005-1.949s-.75-1.121-1.377-1.383c-.624-.26-1.29-.249-1.878-.03l1.523.63c.956.4 1.409 1.5 1.009 2.455-.397.957-1.497 1.41-2.454 1.012zm11.415-9.303c0-1.662-1.353-3.015-3.015-3.015-1.665 0-3.015 1.353-3.015 3.015 0 1.665 1.35 3.015 3.015 3.015 1.663 0 3.015-1.35 3.015-3.015zm-5.273-.005c0-1.252 1.013-2.266 2.265-2.266 1.249 0 2.266 1.014 2.266 2.266 0 1.251-1.017 2.265-2.266 2.265-1.253 0-2.265-1.014-2.265-2.265z"/>
-          </svg>
-        </a>
-
-        <a href="https://x.com" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter) PRYANIK GAMES" title="X (Twitter)"
-           class="btn-press-glow w-10 h-10 rounded-xl bg-[#1C1C22] border border-white/10 hover:border-pryanik-gold text-zinc-300 hover:text-pryanik-gold flex items-center justify-center">
-          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/>
-          </svg>
-        </a>
-
-        <a href="https://bsky.app" target="_blank" rel="noopener noreferrer" aria-label="Bluesky PRYANIK GAMES" title="Bluesky"
-           class="btn-press-glow w-10 h-10 rounded-xl bg-[#1C1C22] border border-white/10 hover:border-pryanik-gold text-zinc-300 hover:text-pryanik-gold flex items-center justify-center">
-          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 10.8c-1.087-2.114-4.046-6.053-6.798-7.995C2.566.944 1.561 1.266.902 1.565.139 1.908 0 3.08 0 3.768c0 .69.378 5.65.624 6.479.815 2.736 3.713 3.66 6.383 3.364.136-.02.275-.039.415-.056-.138.022-.276.04-.415.056-3.912.58-7.387 2.005-2.83 7.078 5.013 5.19 6.87-1.113 7.823-4.308.953 3.195 2.05 9.271 7.733 4.308 4.267-4.308 1.172-6.498-2.74-7.078a8.741 8.741 0 0 1-.415-.056c.14.017.279.036.415.056 2.67.297 5.568-.628 6.383-3.364.246-.828.624-5.79.624-6.478 0-.69-.139-1.861-.902-2.206-.659-.298-1.664-.62-4.3 1.24C16.046 4.748 13.087 8.687 12 10.8Z"/>
           </svg>
         </a>
       </div>
@@ -1032,12 +1003,12 @@
 
         const bgGrad = ctx.createLinearGradient(0, 0, 960, 620);
         bgGrad.addColorStop(0, '#101014');
-        bgGrad.addColorStop(0.55, '#1B1A17');
-        bgGrad.addColorStop(1, '#2D2410');
+        bgGrad.addColorStop(0.55, '#18181D');
+        bgGrad.addColorStop(1, '#222229');
         ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, 960, 620);
 
-        ctx.strokeStyle = 'rgba(250, 204, 21, 0.12)';
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
         ctx.lineWidth = 1;
         for (let x = 0; x < 960; x += 48) {
           ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 620); ctx.stroke();
@@ -1062,6 +1033,172 @@
       attachFallbackPreview(document.getElementById('img-shot1'), 'Стройплощадка BuildSim • Кадр 1', 'Положите файл img/shot-1.jpg в репозиторий');
       attachFallbackPreview(document.getElementById('img-shot2'), 'Управление объектом • Кадр 2', 'Положите файл img/shot-2.jpg в репозиторий');
       attachFallbackPreview(document.getElementById('img-shot3'), 'Атмосфера игры • Кадр 3', 'Положите файл img/shot-3.jpg в репозиторий');
+
+      // Резервный сырный фон для блока «Заводная мышка», если img/mouse-bg.jpg ещё не загружен
+      const mouseBgImg = document.getElementById('img-mouse-bg');
+      if (mouseBgImg) {
+        mouseBgImg.addEventListener('error', function handleMouseBgError() {
+          mouseBgImg.removeEventListener('error', handleMouseBgError);
+          const canvas = document.createElement('canvas');
+          canvas.width = 1280;
+          canvas.height = 720;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#B8752A';
+          ctx.fillRect(0, 0, 1280, 720);
+
+          // Узор кусочков сыра в стиле референса
+          for (let y = 40; y < 720; y += 160) {
+            for (let x = 40; x < 1280; x += 180) {
+              ctx.save();
+              ctx.translate(x + (y % 320 === 0 ? 50 : 0), y);
+              ctx.rotate(((x + y) % 5 - 2) * 0.18);
+              ctx.fillStyle = '#D9953D';
+              ctx.beginPath();
+              ctx.moveTo(-42, 26);
+              ctx.lineTo(44, 18);
+              ctx.lineTo(0, -34);
+              ctx.closePath();
+              ctx.fill();
+              ctx.fillStyle = '#9C601D';
+              ctx.beginPath(); ctx.arc(-6, 8, 7, 0, Math.PI * 2); ctx.fill();
+              ctx.beginPath(); ctx.arc(14, 12, 4.5, 0, Math.PI * 2); ctx.fill();
+              ctx.beginPath(); ctx.arc(-2, -12, 4, 0, Math.PI * 2); ctx.fill();
+              ctx.restore();
+            }
+          }
+          mouseBgImg.src = canvas.toDataURL('image/png');
+        });
+      }
+    }
+
+    // 3D-заводная мышка на Three.js по вашему референсу (бежит справа налево)
+    function init3DClockworkMouse() {
+      const container = document.getElementById('mouse-3d-container');
+      if (!container || typeof THREE === 'undefined') return;
+
+      const width = container.clientWidth || 300;
+      const height = container.clientHeight || 190;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 100);
+      camera.position.set(0, 2.35, 5.6);
+      camera.lookAt(0, 0.15, 0);
+
+      const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      container.innerHTML = '';
+      container.appendChild(renderer.domElement);
+
+      // Освещение для выразительного 3D-объёма
+      scene.add(new THREE.AmbientLight(0xfff4e0, 0.85));
+      const keyLight = new THREE.DirectionalLight(0xffffff, 1.1);
+      keyLight.position.set(-4, 6, 5);
+      scene.add(keyLight);
+      const rimLight = new THREE.DirectionalLight(0xfacc15, 0.65);
+      rimLight.position.set(4, 3, -3);
+      scene.add(rimLight);
+
+      const mouse = new THREE.Group();
+
+      // Материалы в цветах вашего референса
+      const bodyMat = new THREE.MeshStandardMaterial({ color: 0x9b663f, roughness: 0.55, metalness: 0.08 });
+      const earMat = new THREE.MeshStandardMaterial({ color: 0x6b3e19, roughness: 0.6, metalness: 0.05 });
+      const outlineMat = new THREE.MeshBasicMaterial({ color: 0x640f24, side: THREE.BackSide });
+      const darkMat = new THREE.MeshStandardMaterial({ color: 0x111113, roughness: 0.28, metalness: 0.45 });
+
+      // Округлое тело мышки с тёмно-бордовым контуром
+      const bodyGeo = new THREE.SphereGeometry(0.88, 28, 24);
+      bodyGeo.scale(1.18, 0.78, 0.88);
+      const body = new THREE.Mesh(bodyGeo, bodyMat);
+      body.position.set(0.28, 0.05, 0);
+      mouse.add(body);
+
+      const bodyOutline = new THREE.Mesh(bodyGeo, outlineMat);
+      bodyOutline.scale.multiplyScalar(1.06);
+      bodyOutline.position.copy(body.position);
+      mouse.add(bodyOutline);
+
+      // Вытянутая мордочка (смотрит влево, т.к. бежит справа налево)
+      const snoutGeo = new THREE.ConeGeometry(0.68, 1.28, 24);
+      snoutGeo.rotateZ(Math.PI / 2);
+      snoutGeo.scale(1, 0.76, 0.88);
+      const snout = new THREE.Mesh(snoutGeo, bodyMat);
+      snout.position.set(-0.76, 0.02, 0);
+      mouse.add(snout);
+
+      const snoutOutline = new THREE.Mesh(snoutGeo, outlineMat);
+      snoutOutline.scale.multiplyScalar(1.06);
+      snoutOutline.position.copy(snout.position);
+      mouse.add(snoutOutline);
+
+      // Чёрный носик
+      const noseGeo = new THREE.SphereGeometry(0.14, 16, 16);
+      const nose = new THREE.Mesh(noseGeo, darkMat);
+      nose.position.set(-1.38, -0.02, 0);
+      mouse.add(nose);
+
+      // Чёрные глазки-бусинки
+      const eyeGeo = new THREE.SphereGeometry(0.105, 16, 16);
+      const eyeL = new THREE.Mesh(eyeGeo, darkMat);
+      eyeL.position.set(-0.62, 0.28, 0.34);
+      const eyeR = new THREE.Mesh(eyeGeo, darkMat);
+      eyeR.position.set(-0.62, 0.28, -0.34);
+      mouse.add(eyeL, eyeR);
+
+      // Большие округлые тёмно-коричневые ушки
+      const earGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.14, 24);
+      earGeo.rotateX(Math.PI / 2);
+      const earL = new THREE.Mesh(earGeo, earMat);
+      earL.position.set(-0.18, 0.6, 0.52);
+      earL.rotation.set(0.28, 0.28, -0.15);
+      const earR = new THREE.Mesh(earGeo, earMat);
+      earR.position.set(-0.18, 0.6, -0.52);
+      earR.rotation.set(-0.28, -0.28, -0.15);
+      mouse.add(earL, earR);
+
+      // Заводной чёрный ключик сзади (вращается во время бега)
+      const keyGroup = new THREE.Group();
+      keyGroup.position.set(1.26, 0.16, 0);
+
+      const stemGeo = new THREE.CylinderGeometry(0.085, 0.085, 0.72, 12);
+      stemGeo.rotateZ(Math.PI / 2);
+      const stem = new THREE.Mesh(stemGeo, darkMat);
+      stem.position.set(0.28, 0, 0);
+      keyGroup.add(stem);
+
+      const ringGeo = new THREE.TorusGeometry(0.24, 0.075, 12, 24);
+      const ringTop = new THREE.Mesh(ringGeo, darkMat);
+      ringTop.position.set(0.68, 0.22, 0);
+      const ringBottom = new THREE.Mesh(ringGeo, darkMat);
+      ringBottom.position.set(0.68, -0.22, 0);
+      keyGroup.add(ringTop, ringBottom);
+
+      mouse.add(keyGroup);
+
+      // Лёгкий разворот к камере, чтобы были видны мордочка, оба уха и ключик
+      mouse.rotation.y = -0.35;
+      mouse.rotation.x = 0.2;
+      scene.add(mouse);
+
+      const clock = new THREE.Clock();
+      function animateMouse() {
+        requestAnimationFrame(animateMouse);
+        const t = clock.getElapsedTime();
+        keyGroup.rotation.x = t * 7.2;
+        mouse.position.y = Math.abs(Math.sin(t * 10.5)) * 0.16;
+        mouse.rotation.z = Math.sin(t * 10.5) * 0.06;
+        renderer.render(scene, camera);
+      }
+      animateMouse();
+
+      window.addEventListener('resize', () => {
+        const w = container.clientWidth || 300;
+        const h = container.clientHeight || 190;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      });
     }
 
     function openLightbox(imgId) {
