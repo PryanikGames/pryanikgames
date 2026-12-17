@@ -53,14 +53,15 @@
       font-weight: 900;
       letter-spacing: -0.03em;
       line-height: 0.94;
-      color: transparent;
-      -webkit-text-stroke: 2.2px #FACC15;
+      color: #121215;
+      -webkit-text-stroke: 4px #FACC15;
+      paint-order: stroke fill;
       text-transform: uppercase;
     }
 
     @media (max-width: 640px) {
       .hero-outline-text {
-        -webkit-text-stroke: 1.5px #FACC15;
+        -webkit-text-stroke: 2.5px #FACC15;
       }
     }
 
@@ -151,9 +152,9 @@
       transform-origin: 50% 0%;
       animation: mouseKeySpin 0.25s linear infinite;
     }
+    /* Буква-сыр «Р» всегда сразу стоит в слове «ВЕБ ИГРЫ» */
     .cheese-letter-r {
       display: inline-block;
-      animation: cheeseLetterCycle 6.8s ease-in-out infinite;
       transform-origin: center;
     }
 
@@ -165,6 +166,78 @@
       height: 100%;
       z-index: 0;
       pointer-events: none;
+    }
+
+    /* Интерактивные анимированные плашки («Заводная мышка» и «Что внутри игры») */
+    .interactive-card {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+      -webkit-tap-highlight-color: transparent;
+      will-change: transform;
+    }
+    .interactive-card::before {
+      content: "";
+      position: absolute;
+      inset: -100%;
+      background: linear-gradient(
+        115deg,
+        transparent 35%,
+        rgba(250, 204, 21, 0.16) 50%,
+        transparent 65%
+      );
+      transform: translateX(-60%) rotate(12deg);
+      transition: transform 0.65s ease;
+      pointer-events: none;
+    }
+    .interactive-card:hover,
+    .interactive-card.is-pressed {
+      transform: translateY(-6px) scale(1.02);
+      border-color: rgba(250, 204, 21, 0.85) !important;
+      box-shadow: 0 18px 40px rgba(250, 204, 21, 0.22), 0 0 0 1px rgba(250, 204, 21, 0.35);
+    }
+    .interactive-card:hover::before,
+    .interactive-card.is-pressed::before {
+      transform: translateX(60%) rotate(12deg);
+    }
+    .interactive-card:active {
+      transform: translateY(-2px) scale(0.985);
+    }
+
+    /* Пункты внутри карточки «Что внутри игры» */
+    .feature-item {
+      transition: transform 0.2s ease, color 0.2s ease;
+    }
+    .feature-item:hover,
+    .feature-item:active {
+      transform: translateX(6px);
+      color: #FEF08A;
+    }
+
+    /* Эффект расходящейся золотой волны при тапе на телефоне */
+    .touch-ripple {
+      position: fixed;
+      border-radius: 9999px;
+      pointer-events: none;
+      z-index: 70;
+      border: 2px solid rgba(250, 204, 21, 0.85);
+      transform: translate(-50%, -50%) scale(0);
+      animation: rippleOut 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes rippleOut {
+      0% { transform: translate(-50%, -50%) scale(0); opacity: 0.9; }
+      100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+    }
+
+    /* Плавное появление секций при скролле */
+    .reveal-on-scroll {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal-on-scroll.is-visible {
+      opacity: 1;
+      transform: translateY(0);
     }
   </style>
 </head>
@@ -538,9 +611,9 @@
         </div>
       </div>
 
-      <!-- Две полупрозрачные карточки поверх сырного фона -->
+      <!-- Две полупрозрачные интерактивные карточки поверх сырного фона -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl mx-auto">
-        <div class="rounded-3xl bg-[#121215]/78 backdrop-blur-md border border-pryanik-gold/30 p-6 sm:p-8 shadow-2xl">
+        <div class="interactive-card reveal-on-scroll rounded-3xl bg-[#121215]/78 backdrop-blur-md border border-pryanik-gold/30 p-6 sm:p-8 shadow-2xl">
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-pryanik-gold/20 text-pryanik-gold text-xs font-bold mb-4">
             <span>Уже доступна</span>
           </div>
@@ -556,20 +629,20 @@
           </a>
         </div>
 
-        <div class="rounded-3xl bg-[#121215]/78 backdrop-blur-md border border-white/15 p-6 sm:p-8 shadow-2xl flex flex-col justify-center">
+        <div class="interactive-card reveal-on-scroll rounded-3xl bg-[#121215]/78 backdrop-blur-md border border-white/15 p-6 sm:p-8 shadow-2xl flex flex-col justify-center">
           <h4 class="font-display font-bold text-lg text-pryanik-gold mb-4">
             Что внутри игры:
           </h4>
           <ul class="space-y-3 text-zinc-200 text-sm sm:text-base">
-            <li class="flex items-start gap-2.5">
+            <li class="feature-item flex items-start gap-2.5">
               <span class="text-pryanik-gold font-bold">◆</span>
               <span>Уровни с лабиринтами, ловушками и движущимися препятствиями</span>
             </li>
-            <li class="flex items-start gap-2.5">
+            <li class="feature-item flex items-start gap-2.5">
               <span class="text-pryanik-gold font-bold">◆</span>
               <span>Сбор шестерёнок и открытие новых обликов</span>
             </li>
-            <li class="flex items-start gap-2.5">
+            <li class="feature-item flex items-start gap-2.5">
               <span class="text-pryanik-gold font-bold">◆</span>
               <span>Короткие динамичные партии прямо в браузере</span>
             </li>
@@ -581,7 +654,7 @@
 
   <!-- СЕКЦИЯ «О НАС» С ЖЁЛТЫМ ЗАГОЛОВКОМ И ВРАЩАЮЩИМИСЯ 3D-ЗВЁЗДАМИ НА ФОНЕ -->
   <section id="about" class="relative z-20 py-14 sm:py-24 overflow-hidden">
-    <div id="about-three-container" class="max-w-7xl mx-auto px-6 sm:px-14 py-16 sm:py-24 relative rounded-[36px] overflow-hidden">
+    <div id="about-three-container" class="max-w-7xl mx-auto px-6 sm:px-14 py-24 sm:py-32 relative rounded-[36px] overflow-hidden">
       <!-- Фоновая вращающаяся 3D-анимация звёзд Three.js -->
       <canvas id="about-three-canvas" aria-hidden="true"></canvas>
 
@@ -791,7 +864,7 @@
 
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
-      camera.position.z = 9.5;
+      camera.position.z = 12.2;
 
       const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
       renderer.setSize(width, height);
@@ -820,11 +893,11 @@
         opacity: 0.28
       });
 
-      const torus1 = new THREE.Mesh(new THREE.TorusGeometry(3.6, 0.035, 16, 100), wireMat);
+      const torus1 = new THREE.Mesh(new THREE.TorusGeometry(3.4, 0.035, 16, 100), wireMat);
       torus1.rotation.x = 1.15;
       group.add(torus1);
 
-      const torus2 = new THREE.Mesh(new THREE.TorusGeometry(4.7, 0.025, 16, 100), wireMat);
+      const torus2 = new THREE.Mesh(new THREE.TorusGeometry(4.1, 0.025, 16, 100), wireMat);
       torus2.rotation.y = 0.85;
       group.add(torus2);
 
@@ -861,9 +934,15 @@
       scene.add(particles);
 
       let mouseX = 0, mouseY = 0;
+      const updatePointer3D = (clientX, clientY) => {
+        mouseX = (clientX / window.innerWidth - 0.5) * 2;
+        mouseY = (clientY / window.innerHeight - 0.5) * 2;
+      };
       window.addEventListener('mousemove', (e) => {
-        mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
-        mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+        updatePointer3D(e.clientX, e.clientY);
+      }, { passive: true });
+      window.addEventListener('touchmove', (e) => {
+        if (e.touches && e.touches[0]) updatePointer3D(e.touches[0].clientX, e.touches[0].clientY);
       }, { passive: true });
 
       window.addEventListener('resize', () => {
@@ -887,9 +966,8 @@
         particles.rotation.y = t * 0.03;
 
         for (const s of stars) {
-          s.mesh.rotation.x = t * s.speed * 0.7;
-          s.mesh.rotation.y = t * s.speed;
-          s.mesh.position.y += Math.sin(t + s.offset) * 0.0022;
+          s.mesh.rotation.x = t * s.speed + s.offset;
+          s.mesh.rotation.y = t * (s.speed * 0.8) + s.offset;
         }
 
         renderer.render(scene, camera);
@@ -897,10 +975,10 @@
       animate();
     }
 
-    // Золотой «ракетный» шлейф за курсором
+    // Золотой «ракетный» шлейф за курсором и пальцем на телефоне
     function initCursorTrail() {
       const canvas = document.getElementById('cursor-trail-canvas');
-      if (!canvas || window.matchMedia('(pointer: coarse)').matches) return;
+      if (!canvas) return;
       const ctx = canvas.getContext('2d');
       let width = canvas.width = window.innerWidth;
       let height = canvas.height = window.innerHeight;
@@ -911,24 +989,35 @@
         height = canvas.height = window.innerHeight;
       }, { passive: true });
 
-      window.addEventListener('mousemove', (e) => {
-        points.push({ x: e.clientX, y: e.clientY, life: 1 });
+      const pushPoint = (x, y) => {
+        points.push({ x, y, life: 1 });
         if (points.length > 28) points.shift();
+      };
+
+      window.addEventListener('mousemove', (e) => {
+        pushPoint(e.clientX, e.clientY);
+      }, { passive: true });
+
+      window.addEventListener('touchmove', (e) => {
+        if (e.touches && e.touches[0]) {
+          pushPoint(e.touches[0].clientX, e.touches[0].clientY);
+        }
       }, { passive: true });
 
       function renderTrail() {
         ctx.clearRect(0, 0, width, height);
-        for (let i = 1; i < points.length; i++) {
-          const p0 = points[i - 1];
-          const p1 = points[i];
-          const ratio = i / points.length;
-          ctx.beginPath();
-          ctx.moveTo(p0.x, p0.y);
-          ctx.lineTo(p1.x, p1.y);
-          ctx.strokeStyle = `rgba(250, 204, 21, ${(ratio * p1.life * 0.75).toFixed(3)})`;
-          ctx.lineWidth = Math.max(1, ratio * 6);
-          ctx.lineCap = 'round';
-          ctx.stroke();
+        if (points.length > 1) {
+          for (let i = 1; i < points.length; i++) {
+            const p0 = points[i - 1];
+            const p1 = points[i];
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y);
+            ctx.lineTo(p1.x, p1.y);
+            ctx.strokeStyle = `rgba(250, 204, 21, ${p1.life * 0.72})`;
+            ctx.lineWidth = Math.max(1, p1.life * 6);
+            ctx.lineCap = 'round';
+            ctx.stroke();
+          }
         }
         for (let i = points.length - 1; i >= 0; i--) {
           points[i].life -= 0.045;
@@ -955,26 +1044,70 @@
       });
     }
 
+    // Интерактивный отклик карточек и тапов на телефоне
+    function initMobileInteractions() {
+      // Подсветка и наклон интерактивных карточек при касании пальцем
+      document.querySelectorAll('.interactive-card').forEach((card) => {
+        card.addEventListener('touchstart', () => {
+          card.classList.add('is-pressed');
+        }, { passive: true });
+        card.addEventListener('touchend', () => {
+          setTimeout(() => card.classList.remove('is-pressed'), 280);
+        }, { passive: true });
+        card.addEventListener('touchcancel', () => {
+          card.classList.remove('is-pressed');
+        }, { passive: true });
+      });
+
+      // Золотая волна (ripple) при любом касании экрана на телефоне
+      document.addEventListener('touchstart', (e) => {
+        const touch = e.touches && e.touches[0];
+        if (!touch) return;
+        const ripple = document.createElement('span');
+        ripple.className = 'touch-ripple';
+        const size = 64;
+        ripple.style.width = `${size}px`;
+        ripple.style.height = `${size}px`;
+        ripple.style.left = `${touch.clientX}px`;
+        ripple.style.top = `${touch.clientY}px`;
+        document.body.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 580);
+      }, { passive: true });
+
+      // Плавное появление элементов при прокрутке
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.14 });
+
+      document.querySelectorAll('.reveal-on-scroll').forEach((el) => observer.observe(el));
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       initAboutThreeStars();
       initCursorTrail();
       initMagneticButtons();
+      initMobileInteractions();
 
-      // Интерактивные стики и 3D-наклон главного джойстика
+      // Интерактивные стики и 3D-наклон главного джойстика (мышь + палец)
       const heroSection = document.getElementById('home');
       const tiltWrapper = document.getElementById('gamepad-tilt-wrapper');
       const stickLeft = document.getElementById('gamepad-stick-left');
       const stickRight = document.getElementById('gamepad-stick-right');
 
-      window.addEventListener('mousemove', (e) => {
+      const moveSticks = (clientX, clientY) => {
         if (!stickLeft || !stickRight || !tiltWrapper) return;
         const rect = tiltWrapper.getBoundingClientRect();
         if (!rect || rect.width === 0) return;
 
         const centerX = rect.left + rect.width / 2;
         const centerY = rect.top + rect.height / 2;
-        const dx = e.clientX - centerX;
-        const dy = e.clientY - centerY;
+        const dx = clientX - centerX;
+        const dy = clientY - centerY;
         const angle = Math.atan2(dy, dx);
         const maxOffset = 9.5;
         const distance = Math.min(maxOffset, Math.hypot(dx, dy) / 26);
@@ -985,20 +1118,38 @@
 
         stickLeft.style.transform = transformVal;
         stickRight.style.transform = transformVal;
+      };
+
+      window.addEventListener('mousemove', (e) => {
+        moveSticks(e.clientX, e.clientY);
       }, { passive: true });
+      window.addEventListener('touchmove', (e) => {
+        if (e.touches && e.touches[0]) moveSticks(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+
+      const tiltHero = (clientX, clientY) => {
+        if (!heroSection || !tiltWrapper) return;
+        const rect = heroSection.getBoundingClientRect();
+        const normX = ((clientX - rect.left) / rect.width - 0.5) * 2;
+        const normY = ((clientY - rect.top) / rect.height - 0.5) * 2;
+        const rotateY = normX * 11;
+        const rotateX = -normY * 9;
+        tiltWrapper.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale(1.02)`;
+      };
 
       if (heroSection && tiltWrapper) {
         heroSection.addEventListener('mousemove', (e) => {
-          const rect = heroSection.getBoundingClientRect();
-          const normX = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-          const normY = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-          const rotateY = normX * 11;
-          const rotateX = -normY * 9;
-          tiltWrapper.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale(1.02)`;
+          tiltHero(e.clientX, e.clientY);
         }, { passive: true });
         heroSection.addEventListener('mouseleave', () => {
           tiltWrapper.style.transform = 'rotateX(0deg) rotateY(0deg) scale(1)';
         });
+        heroSection.addEventListener('touchmove', (e) => {
+          if (e.touches && e.touches[0]) tiltHero(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+        heroSection.addEventListener('touchend', () => {
+          tiltWrapper.style.transform = 'rotateX(0deg) rotateY(0deg) scale(1)';
+        }, { passive: true });
       }
 
       // Подсветка активного пункта меню при скролле
