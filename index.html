@@ -8,121 +8,157 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Unbounded:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Unbounded:wght@600;700;800;900&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       theme: {
         extend: {
-          colors: {
-            pryanik: {
-              bg: '#09090B',
-              surface: '#111115',
-              card: '#16161C',
-              gold: '#FACC15',
-              goldSoft: '#FDE047',
-              amber: '#F59E0B',
-              accent: '#EAB308'
-            }
-          },
           fontFamily: {
             sans: ['Inter', 'sans-serif'],
-            display: ['Unbounded', 'sans-serif']
+            display: ['Unbounded', 'sans-serif'],
+          },
+          colors: {
+            pryanik: {
+              bg: '#121215',
+              card: '#1C1C22',
+              cardLight: '#24242C',
+              gold: '#FACC15',
+              goldRich: '#EAB308',
+              amber: '#F59E0B',
+              goldDark: '#CA8A04',
+            }
           }
         }
       }
     };
   </script>
   <style>
-    :root {
-      color-scheme: dark;
-    }
-
     body {
-      background-color: #09090B;
-      color: #F4F4F5;
+      background-color: #121215;
+      color: #F5F5F7;
       overflow-x: hidden;
     }
 
-    /* Тонкая зернистость фона для кинематографичного ощущения */
-    .noise-overlay {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 40;
-      opacity: 0.03;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    .hero-solid-text {
+      font-family: 'Unbounded', sans-serif;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 0.92;
+      color: #FFFFFF;
+      text-transform: uppercase;
     }
 
-    /* Анимация появления элементов при скролле */
-    .reveal {
-      opacity: 0;
-      transform: translateY(32px);
-      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
-      will-change: opacity, transform;
-    }
-    .reveal.is-visible {
-      opacity: 1;
-      transform: translateY(0);
+    .hero-outline-text {
+      font-family: 'Unbounded', sans-serif;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 0.94;
+      color: transparent;
+      -webkit-text-stroke: 2.2px #FACC15;
+      text-transform: uppercase;
     }
 
-    /* Интерактивное 3D-стекло для карточек */
-    .glass-card {
-      background: linear-gradient(145deg, rgba(24, 24, 30, 0.78), rgba(14, 14, 18, 0.9));
-      backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.07);
-      transition: border-color 0.35s ease, box-shadow 0.35s ease, transform 0.15s ease-out;
+    @media (max-width: 640px) {
+      .hero-outline-text {
+        -webkit-text-stroke: 1.5px #FACC15;
+      }
+    }
+
+    @keyframes gamepadLevitate {
+      0%, 100% { transform: translateY(0px) rotateZ(-1.2deg); }
+      50% { transform: translateY(-14px) rotateZ(1.4deg); }
+    }
+    .gamepad-stage {
+      perspective: 1100px;
+    }
+    .gamepad-levitate {
+      animation: gamepadLevitate 5.4s ease-in-out infinite;
       transform-style: preserve-3d;
     }
-    .glass-card:hover {
-      border-color: rgba(250, 204, 21, 0.45);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 40px rgba(250, 204, 21, 0.08);
+    .gamepad-tilt-card {
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+      will-change: transform;
     }
 
-    /* Мягкое свечение для градиентного текста */
-    .text-gradient-gold {
-      background: linear-gradient(135deg, #FFFFFF 10%, #FEF08A 50%, #FACC15 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
+    @keyframes marqueeLeft {
+      0% { transform: translate3d(0%, 0, 0); }
+      100% { transform: translate3d(-50%, 0, 0); }
     }
-
-    /* Плавный магнитный эффект для кнопок */
-    .magnetic-btn {
-      position: relative;
-      overflow: hidden;
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, background-color 0.25s ease;
+    @keyframes marqueeRight {
+      0% { transform: translate3d(-50%, 0, 0); }
+      100% { transform: translate3d(0%, 0, 0); }
     }
-    .magnetic-btn:hover {
-      box-shadow: 0 12px 32px rgba(250, 204, 21, 0.32);
-    }
-    .magnetic-btn::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(120deg, transparent, rgba(255,255,255,0.28), transparent);
-      transform: translateX(-100%);
-      transition: transform 0.6s ease;
-    }
-    .magnetic-btn:hover::after {
-      transform: translateX(100%);
-    }
-
-    /* Бегущая строка студии */
-    @keyframes marquee {
-      0% { transform: translateX(0%); }
-      100% { transform: translateX(-50%); }
-    }
-    .marquee-track {
+    .ribbon-track-left {
       display: flex;
       width: max-content;
-      animation: marquee 26s linear infinite;
+      will-change: transform;
+      animation: marqueeLeft 24s linear infinite;
     }
-    .marquee-track:hover {
-      animation-play-state: paused;
+    .ribbon-track-right {
+      display: flex;
+      width: max-content;
+      will-change: transform;
+      animation: marqueeRight 28s linear infinite;
     }
 
-    /* Фоновый 3D-холст */
-    #hero-three-canvas {
+    /* Магнитные кнопки при наведении */
+    .btn-press-glow {
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, background-color 0.2s ease;
+      will-change: transform;
+    }
+
+    /* Ракетный золотой шлейф за курсором */
+    #cursor-trail-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    /* Анимация 2D-мышки, прибегающей за буквой-сыром «Р» */
+    @keyframes mouseStealCycle {
+      0% { transform: translateX(65vw) translateY(0) scaleX(1); opacity: 0; }
+      8% { opacity: 1; }
+      38% { transform: translateX(0px) translateY(-2px) scaleX(1); opacity: 1; }
+      46% { transform: translateX(-6px) translateY(2px) scaleX(1); opacity: 1; }
+      84% { transform: translateX(-70vw) translateY(0) scaleX(1); opacity: 1; }
+      92% { opacity: 0; }
+      100% { transform: translateX(65vw) translateY(0) scaleX(1); opacity: 0; }
+    }
+    @keyframes cheeseLetterCycle {
+      0%, 40% { opacity: 1; transform: scale(1) translateY(0); }
+      45%, 88% { opacity: 0; transform: scale(0.7) translateY(-10px); }
+      95%, 100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes mouseKeySpin {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(22deg); }
+    }
+    @keyframes mouseWobble {
+      0%, 100% { transform: rotate(-4deg) translateY(0px); }
+      50% { transform: rotate(4deg) translateY(-3px); }
+    }
+    .mouse-runner-track {
+      animation: mouseStealCycle 6.8s cubic-bezier(0.35, 0.05, 0.35, 1) infinite;
+    }
+    .mouse-wobble {
+      animation: mouseWobble 0.32s ease-in-out infinite;
+    }
+    .mouse-key {
+      transform-origin: 50% 0%;
+      animation: mouseKeySpin 0.25s linear infinite;
+    }
+    .cheese-letter-r {
+      display: inline-block;
+      animation: cheeseLetterCycle 6.8s ease-in-out infinite;
+      transform-origin: center;
+    }
+
+    /* 3D-холст со звёздами внутри блока «О НАС» */
+    #about-three-canvas {
       position: absolute;
       inset: 0;
       width: 100%;
@@ -130,352 +166,887 @@
       z-index: 0;
       pointer-events: none;
     }
-
-    /* Кастомное свечение за курсором */
-    #cursor-glow {
-      position: fixed;
-      width: 380px;
-      height: 380px;
-      border-radius: 9999px;
-      pointer-events: none;
-      z-index: 1;
-      transform: translate(-50%, -50%);
-      background: radial-gradient(circle, rgba(250, 204, 21, 0.08) 0%, rgba(250, 204, 21, 0) 68%);
-      transition: opacity 0.4s ease;
-    }
   </style>
 </head>
 <body class="antialiased selection:bg-pryanik-gold selection:text-black">
 
-  <!-- Текстурный шум и мягкое свечение за курсором -->
-  <div class="noise-overlay" aria-hidden="true"></div>
-  <div id="cursor-glow" class="hidden md:block opacity-0" aria-hidden="true"></div>
+  <!-- Холст для золотого «ракетного» шлейфа за курсором -->
+  <canvas id="cursor-trail-canvas" aria-hidden="true"></canvas>
 
-  <!-- ШАПКА САЙТА -->
-  <header class="fixed top-0 inset-x-0 z-50 transition-all duration-300" id="main-header">
-    <div class="max-w-7xl mx-auto px-4 sm:px-8 h-20 flex items-center justify-between gap-4">
-      <a href="#hero" class="flex items-center gap-3 group shrink-0">
-        <div class="w-10 h-10 rounded-xl bg-pryanik-gold/10 border border-pryanik-gold/40 flex items-center justify-center group-hover:scale-105 group-hover:bg-pryanik-gold/20 transition">
-          <svg viewBox="0 0 64 48" class="w-6 h-6" aria-hidden="true">
-            <g transform="rotate(-8 32 24)">
-              <path d="M13 13 C18 11, 25 12, 32 12 C39 12, 46 11, 51 13 C56 15, 59 22, 60 32 C61 38, 58 42, 54 42 C50 42, 47 38, 44 34 C41 30, 38 29, 32 29 C26 29, 23 30, 20 34 C17 38, 14 42, 10 42 C6 42, 3 38, 4 32 C5 22, 8 15, 13 13 Z"
-                    fill="none" stroke="#FACC15" stroke-width="3.2" stroke-linejoin="round"/>
-              <path d="M16 18.5 H19.5 V22 H23 V25.5 H19.5 V29 H16 V25.5 H12.5 V22 H16 Z" fill="#FACC15"/>
-              <circle cx="46" cy="20" r="2.2" fill="#FACC15"/>
-              <circle cx="49.8" cy="23.5" r="2.2" fill="#FACC15"/>
-              <circle cx="46" cy="27" r="2.2" fill="#FACC15"/>
-              <circle cx="42.2" cy="23.5" r="2.2" fill="#FACC15"/>
-            </g>
-          </svg>
-        </div>
-        <span class="font-display font-black text-base sm:text-lg tracking-wider text-white uppercase">
-          PRYANIK<span class="text-pryanik-gold">.</span>
+  <!-- ВЕРХНЯЯ НАВИГАЦИЯ -->
+  <header class="sticky top-0 z-50 backdrop-blur-md bg-[#121215]/85 border-b border-white/[0.04]">
+    <div class="max-w-7xl mx-auto px-3 sm:px-8 h-20 flex items-center justify-between gap-2 sm:gap-3">
+      <a href="#home" class="flex items-center gap-2 sm:gap-2.5 group shrink-0">
+        <svg viewBox="0 0 64 48" class="w-8 h-8 sm:w-9 sm:h-9 transition-transform duration-300 group-hover:scale-105" aria-hidden="true">
+          <defs>
+            <mask id="navLogoBiteMask">
+              <rect x="0" y="0" width="64" height="48" fill="#FFFFFF"/>
+              <circle cx="43" cy="9" r="3.4" fill="#000000"/>
+              <circle cx="47.5" cy="11.5" r="3.6" fill="#000000"/>
+              <circle cx="51" cy="15.5" r="3.4" fill="#000000"/>
+              <circle cx="46.5" cy="6.5" r="3.2" fill="#000000"/>
+              <circle cx="51.5" cy="9.5" r="3.5" fill="#000000"/>
+              <circle cx="54.5" cy="13.5" r="3.2" fill="#000000"/>
+            </mask>
+          </defs>
+          <g transform="rotate(-8 32 24)">
+            <path d="M13 13 C18 11, 25 12, 32 12 C39 12, 46 11, 51 13 C56 15, 59 22, 60 32 C61 38, 58 42, 54 42 C50 42, 47 38, 44 34 C41 30, 38 29, 32 29 C26 29, 23 30, 20 34 C17 38, 14 42, 10 42 C6 42, 3 38, 4 32 C5 22, 8 15, 13 13 Z"
+                  fill="none" stroke="#FACC15" stroke-width="2.8" stroke-linejoin="round" mask="url(#navLogoBiteMask)"/>
+            <path d="M16 18.5 H19.5 V22 H23 V25.5 H19.5 V29 H16 V25.5 H12.5 V22 H16 Z" fill="#FACC15"/>
+            <circle cx="46" cy="20" r="1.9" fill="#FACC15"/>
+            <circle cx="49.8" cy="23.5" r="1.9" fill="#FACC15"/>
+            <circle cx="46" cy="27" r="1.9" fill="#FACC15"/>
+            <circle cx="42.2" cy="23.5" r="1.9" fill="#FACC15"/>
+            <circle cx="47.5" cy="9.5" r="1.5" fill="#FACC15"/>
+            <circle cx="52" cy="12" r="1.6" fill="#FACC15"/>
+            <circle cx="51" cy="7.2" r="1.2" fill="#FACC15"/>
+          </g>
+        </svg>
+        <span class="font-display font-black text-sm sm:text-lg tracking-wider text-white uppercase group-hover:text-pryanik-gold transition">
+          PRYANIK
         </span>
       </a>
 
-      <nav class="hidden md:flex items-center gap-1 p-1.5 rounded-full bg-white/[0.04] border border-white/[0.08] backdrop-blur-xl">
-        <a href="#games" class="px-5 py-2 rounded-full text-xs font-medium text-zinc-300 hover:text-white hover:bg-white/[0.06] transition">Игры</a>
-        <a href="#studio" class="px-5 py-2 rounded-full text-xs font-medium text-zinc-300 hover:text-white hover:bg-white/[0.06] transition">О студии</a>
-        <a href="#gallery" class="px-5 py-2 rounded-full text-xs font-medium text-zinc-300 hover:text-white hover:bg-white/[0.06] transition">Галерея</a>
-        <a href="#community" class="px-5 py-2 rounded-full text-xs font-medium text-zinc-300 hover:text-white hover:bg-white/[0.06] transition">Комьюнити</a>
+      <nav id="top-nav-menu" class="flex items-center gap-0.5 sm:gap-1 p-1 sm:p-1.5 rounded-full bg-[#1E1E24] border border-white/[0.06] shadow-lg overflow-x-auto max-w-[54vw] sm:max-w-none">
+        <a href="#home" data-nav-target="home" class="nav-pill-link px-2.5 sm:px-5 py-1.5 sm:py-2 rounded-full bg-pryanik-gold text-black font-bold text-[11px] sm:text-xs tracking-wide transition-all duration-300 whitespace-nowrap">
+          Главная
+        </a>
+        <a href="#projects" data-nav-target="projects" class="nav-pill-link px-2.5 sm:px-5 py-1.5 sm:py-2 rounded-full text-zinc-200 hover:text-white font-medium text-[11px] sm:text-xs tracking-wide transition-all duration-300 whitespace-nowrap">
+          Проекты
+        </a>
+        <a href="#web-games" data-nav-target="web-games" class="nav-pill-link px-2.5 sm:px-5 py-1.5 sm:py-2 rounded-full text-zinc-200 hover:text-white font-medium text-[11px] sm:text-xs tracking-wide transition-all duration-300 whitespace-nowrap">
+          Веб игры
+        </a>
+        <a href="#about" data-nav-target="about" class="nav-pill-link px-2.5 sm:px-5 py-1.5 sm:py-2 rounded-full text-zinc-200 hover:text-white font-medium text-[11px] sm:text-xs tracking-wide transition-all duration-300 whitespace-nowrap">
+          О нас
+        </a>
+        <a href="#community" data-nav-target="community" class="nav-pill-link px-2.5 sm:px-5 py-1.5 sm:py-2 rounded-full text-zinc-200 hover:text-white font-medium text-[11px] sm:text-xs tracking-wide transition-all duration-300 whitespace-nowrap">
+          Комьюнити
+        </a>
       </nav>
 
-      <button type="button" onclick="openContactModal()"
-        class="magnetic-btn px-5 py-2.5 rounded-full bg-pryanik-gold hover:bg-pryanik-goldSoft text-black font-bold text-xs tracking-wide">
-        Связаться
-      </button>
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <button type="button" onclick="openContactModal()"
+          class="btn-press-glow px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full bg-pryanik-gold hover:bg-pryanik-goldRich text-black font-bold text-[11px] sm:text-xs tracking-wide transition flex items-center gap-1.5 sm:gap-2 shadow-[0_0_24px_rgba(250,204,21,0.28)]">
+          <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+          </svg>
+          <span class="hidden sm:inline">Связаться с нами</span>
+          <span class="sm:hidden">Связь</span>
+        </button>
+      </div>
     </div>
   </header>
 
-  <!-- ГЛАВНЫЙ ЭКРАН (HERO) С 3D-СЦЕНОЙ -->
-  <section id="hero" class="relative min-h-screen flex items-center justify-center pt-24 pb-16 overflow-hidden">
-    <canvas id="hero-three-canvas" aria-hidden="true"></canvas>
-
-    <!-- Декоративный градиент поверх 3D-сцены -->
-    <div class="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-[#09090B]/30 to-[#09090B] z-[1]" aria-hidden="true"></div>
-
-    <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-8 text-center">
-      <div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white/[0.04] border border-pryanik-gold/30 backdrop-blur-md text-xs font-semibold text-pryanik-gold mb-8 reveal is-visible">
-        <span class="w-2 h-2 rounded-full bg-pryanik-gold animate-pulse"></span>
-        <span>Инди-студия разработки игр</span>
+  <!-- ПЕРВЫЙ ЭКРАН (HERO) -->
+  <section id="home" class="relative pt-8 sm:pt-12 pb-16 sm:pb-24 overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 relative">
+      <div class="relative z-0 text-center select-none pointer-events-none pt-2 sm:pt-4">
+        <h1 class="hero-solid-text text-[14.5vw] sm:text-[13.5vw] lg:text-[156px]">
+          PRYANIK
+        </h1>
+        <div class="hero-outline-text text-[14.5vw] sm:text-[13.5vw] lg:text-[156px] -mt-1 sm:-mt-3">
+          GAMES
+        </div>
       </div>
 
-      <h1 class="font-display font-black text-4xl sm:text-6xl lg:text-8xl tracking-tight leading-[1.05] uppercase mb-6 reveal is-visible" style="transition-delay: 80ms;">
-        <span class="block text-white">СОЗДАЁМ</span>
-        <span class="block text-gradient-gold mt-1">МИРЫ С ДУШОЙ</span>
-      </h1>
+      <div class="relative z-10 mt-2 sm:-mt-[11vw] lg:-mt-[155px] flex justify-center gamepad-stage" id="hero-gamepad-stage">
+        <div class="relative w-[290px] sm:w-[420px] lg:w-[520px] gamepad-levitate group">
+          <div id="gamepad-tilt-wrapper" class="gamepad-tilt-card">
+            <svg id="pryanik-gamepad-svg" viewBox="0 0 760 540" class="w-full h-auto drop-shadow-[0_26px_44px_rgba(0,0,0,0.85)] select-none" aria-label="Жёлтый джойстик-пряник PRYANIK GAMES">
+              <defs>
+                <linearGradient id="pryanikBodyGrad" x1="15%" y1="10%" x2="85%" y2="90%">
+                  <stop offset="0%" stop-color="#FDE047"/>
+                  <stop offset="50%" stop-color="#FACC15"/>
+                  <stop offset="100%" stop-color="#EAB308"/>
+                </linearGradient>
 
-      <p class="max-w-2xl mx-auto text-zinc-400 text-base sm:text-lg lg:text-xl leading-relaxed mb-10 reveal is-visible" style="transition-delay: 160ms;">
-        Мы делаем игры, в которые хочется возвращаться: умные механики, уютный визуал и честное уважение к времени игрока без лишней рутины.
-      </p>
+                <mask id="cookieBiteMask">
+                  <rect x="0" y="0" width="760" height="540" fill="#FFFFFF"/>
+                  <circle cx="515" cy="112" r="26" fill="#000000"/>
+                  <circle cx="552" cy="128" r="28" fill="#000000"/>
+                  <circle cx="585" cy="156" r="27" fill="#000000"/>
+                  <circle cx="606" cy="190" r="22" fill="#000000"/>
+                  <circle cx="545" cy="96" r="24" fill="#000000"/>
+                  <circle cx="586" cy="116" r="28" fill="#000000"/>
+                  <circle cx="618" cy="148" r="26" fill="#000000"/>
+                </mask>
+              </defs>
 
-      <div class="flex flex-col sm:flex-row items-center justify-center gap-4 reveal is-visible" style="transition-delay: 240ms;">
-        <a href="#games"
-          class="magnetic-btn w-full sm:w-auto px-8 py-4 rounded-full bg-pryanik-gold hover:bg-pryanik-goldSoft text-black font-extrabold text-sm tracking-wide">
-          Смотреть проекты
-        </a>
-        <a href="#community"
-          class="w-full sm:w-auto px-8 py-4 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.12] text-white font-semibold text-sm backdrop-blur-md transition">
-          Присоединиться к комьюнити
-        </a>
+              <g transform="rotate(-7 380 275)">
+                <g mask="url(#cookieBiteMask)">
+                  <path d="M170 132 C195 104, 245 102, 285 118 L275 144 L162 152 Z" fill="#CA8A04"/>
+                  <path d="M590 132 C565 104, 515 102, 475 118 L485 144 L598 152 Z" fill="#CA8A04"/>
+
+                  <path d="M188 134
+                           C236 124, 300 132, 380 132
+                           C460 132, 524 124, 572 134
+                           C626 146, 662 216, 676 318
+                           C686 392, 652 444, 608 448
+                           C566 452, 536 408, 504 360
+                           C478 322, 442 312, 380 312
+                           C318 312, 282 322, 256 360
+                           C224 408, 194 452, 152 448
+                           C108 444, 74 392, 84 318
+                           C98 216, 134 146, 188 134 Z"
+                        fill="url(#pryanikBodyGrad)" stroke="#FEF08A" stroke-width="3"/>
+
+                  <path d="M205 144 C265 136, 495 136, 555 144" fill="none" stroke="#FEF9C3" stroke-width="4" stroke-linecap="round" opacity="0.7"/>
+                </g>
+
+                <g transform="translate(215, 224)">
+                  <path d="M-13 -36 H13 V-13 H36 V13 H13 V36 H-13 V13 H-36 V-13 H-13 Z"
+                        fill="#121215" stroke="#121215" stroke-width="4" stroke-linejoin="round"/>
+                  <circle cx="0" cy="0" r="5" fill="#27272A"/>
+                </g>
+
+                <g mask="url(#cookieBiteMask)">
+                  <g transform="translate(538, 224)" fill="#121215">
+                    <circle cx="0" cy="-27" r="14"/>
+                    <circle cx="27" cy="0" r="14"/>
+                    <circle cx="0" cy="27" r="14"/>
+                    <circle cx="-27" cy="0" r="14"/>
+                  </g>
+                </g>
+
+                <rect x="342" y="206" width="22" height="9" rx="4.5" fill="#121215"/>
+                <rect x="396" y="206" width="22" height="9" rx="4.5" fill="#121215"/>
+
+                <g transform="translate(296, 286)">
+                  <circle cx="0" cy="0" r="35" fill="#CA8A04" opacity="0.55"/>
+                  <circle cx="0" cy="0" r="31" fill="#18181B"/>
+                  <g id="gamepad-stick-left" style="transition: transform 0.08s ease-out;">
+                    <circle cx="0" cy="0" r="24" fill="#09090B" stroke="#27272A" stroke-width="2.5"/>
+                    <circle cx="0" cy="0" r="16" fill="none" stroke="#3F3F46" stroke-width="1.5"/>
+                    <circle cx="-6" cy="-6" r="4" fill="#3F3F46" opacity="0.6"/>
+                  </g>
+                </g>
+
+                <g transform="translate(464, 286)">
+                  <circle cx="0" cy="0" r="35" fill="#CA8A04" opacity="0.55"/>
+                  <circle cx="0" cy="0" r="31" fill="#18181B"/>
+                  <g id="gamepad-stick-right" style="transition: transform 0.08s ease-out;">
+                    <circle cx="0" cy="0" r="24" fill="#09090B" stroke="#27272A" stroke-width="2.5"/>
+                    <circle cx="0" cy="0" r="16" fill="none" stroke="#3F3F46" stroke-width="1.5"/>
+                    <circle cx="-6" cy="-6" r="4" fill="#3F3F46" opacity="0.6"/>
+                  </g>
+                </g>
+
+                <g fill="#FACC15">
+                  <path d="M556 96 C564 90, 576 94, 574 104 C572 112, 560 113, 554 106 Z">
+                    <animateTransform attributeName="transform" type="translate" values="0,0; 5,-7; 0,0" dur="3.4s" repeatCount="indefinite"/>
+                  </path>
+                  <path d="M594 114 C603 108, 615 115, 611 125 C607 133, 594 132, 591 123 Z">
+                    <animateTransform attributeName="transform" type="translate" values="0,0; 8,-5; 0,0" dur="4.1s" repeatCount="indefinite"/>
+                  </path>
+                  <path d="M624 148 C633 144, 643 151, 638 160 C634 167, 622 164, 620 156 Z">
+                    <animateTransform attributeName="transform" type="translate" values="0,0; 7,4; 0,0" dur="3.7s" repeatCount="indefinite"/>
+                  </path>
+                  <circle cx="582" cy="82" r="5.5">
+                    <animateTransform attributeName="transform" type="translate" values="0,0; 4,-8; 0,0" dur="3s" repeatCount="indefinite"/>
+                  </circle>
+                  <circle cx="628" cy="118" r="4.5">
+                    <animateTransform attributeName="transform" type="translate" values="0,0; 9,-3; 0,0" dur="4.4s" repeatCount="indefinite"/>
+                  </circle>
+                </g>
+              </g>
+            </svg>
+          </div>
+        </div>
       </div>
 
-      <!-- Индикатор прокрутки -->
-      <div class="mt-20 flex flex-col items-center gap-2 text-zinc-500 reveal is-visible" style="transition-delay: 360ms;">
-        <span class="text-[11px] uppercase tracking-[0.25em] font-semibold">Листайте вниз</span>
-        <div class="w-5 h-9 rounded-full border border-white/20 flex justify-center p-1.5">
-          <div class="w-1 h-2 rounded-full bg-pryanik-gold animate-bounce"></div>
+      <div class="relative z-20 -mt-2 sm:-mt-10 flex flex-col sm:flex-row items-center justify-between gap-6">
+        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-3">
+          <button type="button" onclick="openContactModal()"
+            class="btn-press-glow px-7 py-3.5 rounded-full bg-pryanik-gold hover:bg-pryanik-goldRich text-black font-extrabold text-sm tracking-wide transition shadow-[0_10px_30px_rgba(250,204,21,0.32)]">
+            Связаться с нами
+          </button>
+        </div>
+
+        <div class="text-center sm:text-right max-w-xs">
+          <p class="font-display font-bold text-xs sm:text-sm uppercase tracking-wider text-zinc-200 leading-relaxed">
+            ИНДИ-СТУДИЯ РАЗРАБОТКИ<br/>
+            <span class="text-pryanik-gold">ИГР С ДУШОЙ И ХАРАКТЕРОМ</span>
+          </p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- БЕГУЩАЯ СТРОКА С КЛЮЧЕВЫМИ ЦЕННОСТЯМИ -->
-  <div class="relative py-5 border-y border-white/[0.06] bg-pryanik-surface/70 backdrop-blur-md overflow-hidden select-none z-10">
-    <div class="marquee-track font-display font-bold text-xs sm:text-sm uppercase tracking-[0.2em] text-zinc-400">
-      <div class="flex items-center gap-10 pr-10 shrink-0">
-        <span>PRYANIK GAMES</span><span class="text-pryanik-gold">✦</span>
-        <span>BUILDSIM</span><span class="text-pryanik-gold">✦</span>
-        <span>ЗАВОДНАЯ МЫШКА</span><span class="text-pryanik-gold">✦</span>
-        <span>БЕЗ ЛИШНЕЙ РУТИНЫ</span><span class="text-pryanik-gold">✦</span>
-        <span>ИНДИ-РАЗРАБОТКА</span><span class="text-pryanik-gold">✦</span>
+  <!-- ЗАЦИКЛЕННЫЕ ПЕРЕКРЕЩИВАЮЩИЕСЯ ФИРМЕННЫЕ ЛЕНТЫ -->
+  <div class="relative py-10 sm:py-14 overflow-hidden select-none">
+    <div class="-mx-10 bg-pryanik-goldDark/90 text-black py-3.5 transform -rotate-2 shadow-xl border-y border-black/20">
+      <div class="ribbon-track-right font-display font-extrabold text-xs sm:text-sm uppercase tracking-widest">
+        <div class="flex items-center gap-8 pr-8 shrink-0">
+          <span>PRYANIK GAMES</span><span>◆</span>
+          <span>BUILDSIM</span><span>◆</span>
+          <span>ЗАВОДНАЯ МЫШКА</span><span>◆</span>
+          <span>INDIE STUDIO</span><span>◆</span>
+          <span>STEAM RELEASE</span><span>◆</span>
+          <span>PRYANIK GAMES</span><span>◆</span>
+          <span>BUILDSIM</span><span>◆</span>
+          <span>ЗАВОДНАЯ МЫШКА</span><span>◆</span>
+          <span>INDIE STUDIO</span><span>◆</span>
+          <span>STEAM RELEASE</span><span>◆</span>
+        </div>
+        <div class="flex items-center gap-8 pr-8 shrink-0" aria-hidden="true">
+          <span>PRYANIK GAMES</span><span>◆</span>
+          <span>BUILDSIM</span><span>◆</span>
+          <span>ЗАВОДНАЯ МЫШКА</span><span>◆</span>
+          <span>INDIE STUDIO</span><span>◆</span>
+          <span>STEAM RELEASE</span><span>◆</span>
+          <span>PRYANIK GAMES</span><span>◆</span>
+          <span>BUILDSIM</span><span>◆</span>
+          <span>ЗАВОДНАЯ МЫШКА</span><span>◆</span>
+          <span>INDIE STUDIO</span><span>◆</span>
+          <span>STEAM RELEASE</span><span>◆</span>
+        </div>
       </div>
-      <div class="flex items-center gap-10 pr-10 shrink-0" aria-hidden="true">
-        <span>PRYANIK GAMES</span><span class="text-pryanik-gold">✦</span>
-        <span>BUILDSIM</span><span class="text-pryanik-gold">✦</span>
-        <span>ЗАВОДНАЯ МЫШКА</span><span class="text-pryanik-gold">✦</span>
-        <span>БЕЗ ЛИШНЕЙ РУТИНЫ</span><span class="text-pryanik-gold">✦</span>
-        <span>ИНДИ-РАЗРАБОТКА</span><span class="text-pryanik-gold">✦</span>
+    </div>
+
+    <div class="-mx-10 -mt-8 bg-pryanik-gold text-black py-3.5 transform rotate-2 shadow-2xl border-y border-black/25">
+      <div class="ribbon-track-left font-display font-black text-xs sm:text-sm uppercase tracking-widest">
+        <div class="flex items-center gap-8 pr-8 shrink-0">
+          <span>ИГРЫ С ДУШОЙ</span><span>◆</span>
+          <span>BUILDSIM В РАЗРАБОТКЕ</span><span>◆</span>
+          <span>PRYANIK STUDIO</span><span>◆</span>
+          <span>ИГРЫ С ДУШОЙ</span><span>◆</span>
+          <span>BUILDSIM В РАЗРАБОТКЕ</span><span>◆</span>
+          <span>PRYANIK STUDIO</span><span>◆</span>
+          <span>ИГРЫ С ДУШОЙ</span><span>◆</span>
+          <span>BUILDSIM В РАЗРАБОТКЕ</span><span>◆</span>
+          <span>PRYANIK STUDIO</span><span>◆</span>
+        </div>
+        <div class="flex items-center gap-8 pr-8 shrink-0" aria-hidden="true">
+          <span>ИГРЫ С ДУШОЙ</span><span>◆</span>
+          <span>BUILDSIM В РАЗРАБОТКЕ</span><span>◆</span>
+          <span>PRYANIK STUDIO</span><span>◆</span>
+          <span>ИГРЫ С ДУШОЙ</span><span>◆</span>
+          <span>BUILDSIM В РАЗРАБОТКЕ</span><span>◆</span>
+          <span>PRYANIK STUDIO</span><span>◆</span>
+          <span>ИГРЫ С ДУШОЙ</span><span>◆</span>
+          <span>BUILDSIM В РАЗРАБОТКЕ</span><span>◆</span>
+          <span>PRYANIK STUDIO</span><span>◆</span>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- СЕКЦИЯ «НАШИ ИГРЫ» -->
-  <section id="games" class="relative py-24 sm:py-32 z-10">
+  <!-- СЕКЦИЯ «ПРОЕКТЫ» (BuildSim) -->
+  <section id="projects" class="py-12 sm:py-16">
     <div class="max-w-7xl mx-auto px-4 sm:px-8">
-      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14 reveal">
-        <div>
-          <span class="text-xs font-bold uppercase tracking-[0.2em] text-pryanik-gold">Портфолио</span>
-          <h2 class="font-display font-black text-3xl sm:text-5xl uppercase text-white mt-2">
-            Наши игры
-          </h2>
-        </div>
-        <p class="max-w-md text-zinc-400 text-sm sm:text-base leading-relaxed">
-          От уютных веб-головоломок на таймингах до глубоких строительных симуляторов на PC и Steam.
-        </p>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8">
-        <!-- Флагман: BuildSim -->
-        <article class="lg:col-span-7 glass-card tilt-card rounded-3xl p-5 sm:p-8 flex flex-col justify-between reveal">
-          <div>
-            <div class="relative rounded-2xl overflow-hidden aspect-[16/10] bg-[#0B0B0E] border border-white/[0.06] mb-6 cursor-pointer group" onclick="openLightbox('img-buildsim')">
-              <img id="img-buildsim" src="img/shot-4.png" alt="BuildSim — Симулятор прораба" class="w-full h-full object-cover group-hover:scale-105 transition duration-700" />
-              <div class="absolute top-4 left-4 px-3.5 py-1.5 rounded-full bg-black/70 backdrop-blur-md border border-pryanik-gold/40 text-pryanik-gold text-xs font-bold flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-pryanik-gold animate-pulse"></span>
-                <span>В разработке • Steam</span>
-              </div>
-            </div>
-
-            <h3 class="font-display font-black text-2xl sm:text-3xl text-white mb-2">BuildSim</h3>
-            <p class="text-pryanik-gold font-medium text-sm mb-4">Симулятор главного архитектора и строительной компании</p>
-            <p class="text-zinc-300 text-sm sm:text-base leading-relaxed mb-6">
-              Проектируйте здания со свободной камерой, рассчитывайте сметы, заказывайте материалы и управляйте бригадами без нудной рутины. Ваша задача — принимать решения как руководитель и строить город своей мечты.
-            </p>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-3 pt-4 border-t border-white/[0.07]">
-            <button type="button" onclick="showToast('Страница BuildSim в Steam откроется совсем скоро!')"
-              class="magnetic-btn px-6 py-3 rounded-full bg-pryanik-gold text-black font-extrabold text-xs sm:text-sm">
-              Добавить в вишлист
-            </button>
-            <a href="#gallery" class="px-6 py-3 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-white font-semibold text-xs sm:text-sm transition">
-              Смотреть кадры
-            </a>
-          </div>
-        </article>
-
-        <!-- Правая колонка: Заводная мышка + Тизер -->
-        <div class="lg:col-span-5 flex flex-col gap-6 sm:gap-8">
-          <!-- Заводная мышка -->
-          <article class="glass-card tilt-card rounded-3xl p-5 sm:p-7 flex flex-col justify-between flex-1 reveal" style="transition-delay: 100ms;">
-            <div>
-              <div class="relative rounded-2xl overflow-hidden aspect-[16/9] bg-[#0B0B0E] border border-white/[0.06] mb-5 cursor-pointer group" onclick="openLightbox('img-mouse')">
-                <img id="img-mouse" src="img/mouse-bg.jpg" alt="Заводная мышка" class="w-full h-full object-cover group-hover:scale-105 transition duration-700" />
-                <div class="absolute top-3 left-3 px-3 py-1 rounded-full bg-black/70 backdrop-blur-md border border-emerald-400/40 text-emerald-300 text-[11px] font-bold">
-                  Доступна • Веб / 2D
-                </div>
-              </div>
-
-              <h3 class="font-display font-bold text-xl sm:text-2xl text-white mb-2">Заводная мышка</h3>
-              <p class="text-zinc-400 text-sm leading-relaxed mb-5">
-                Увлекательная 2D-головоломка на таймингах: удерживайте кнопку, чтобы мышка ехала вперёд, и отпускайте, чтобы она вращалась на месте. Обходите ловушки и доберитесь до сыра!
-              </p>
-            </div>
-
-            <a href="https://vk.ru/pryanik.games" target="_blank" rel="noopener noreferrer"
-              class="magnetic-btn w-full py-3 rounded-full bg-white/[0.08] hover:bg-pryanik-gold hover:text-black text-white font-bold text-xs sm:text-sm text-center transition">
-              Играть в ВК →
-            </a>
-          </article>
-
-          <!-- Будущий проект -->
-          <article class="glass-card tilt-card rounded-3xl p-6 sm:p-7 relative overflow-hidden reveal" style="transition-delay: 180ms;">
-            <div class="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-pryanik-gold/10 blur-2xl pointer-events-none"></div>
-            <span class="text-[11px] font-bold uppercase tracking-[0.2em] text-zinc-400">Эксперимент студии</span>
-            <h3 class="font-display font-bold text-lg sm:text-xl text-white mt-2 mb-2">Новый проект в R&amp;D</h3>
-            <p class="text-zinc-400 text-sm leading-relaxed">
-              Мы постоянно прототипируем новые идеи и механики. Следите за девлогами в нашем сообществе, чтобы увидеть анонсы первыми.
-            </p>
-          </article>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- О СТУДИИ И ПРИНЦИПЫ -->
-  <section id="studio" class="relative py-24 sm:py-28 border-t border-white/[0.05] z-10">
-    <div class="max-w-7xl mx-auto px-4 sm:px-8">
-      <div class="text-center max-w-2xl mx-auto mb-16 reveal">
-        <span class="text-xs font-bold uppercase tracking-[0.2em] text-pryanik-gold">Философия</span>
-        <h2 class="font-display font-black text-3xl sm:text-5xl uppercase text-white mt-2 mb-5">
-          О студии PRYANIK
+      <div class="text-center mb-10 sm:mb-14">
+        <h2 class="font-display font-black text-2xl sm:text-4xl uppercase tracking-wider text-white">
+          ПРОЕКТЫ
         </h2>
-        <p class="text-zinc-400 text-sm sm:text-base leading-relaxed">
-          Мы — независимая команда, которая делает ставку на глубокий, но комфортный геймплей и живой диалог с игроками.
+      </div>
+
+      <article class="rounded-[32px] bg-[#1C1C22] border border-white/[0.06] hover:border-pryanik-gold/40 transition p-5 sm:p-8 shadow-2xl">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+          <div class="lg:col-span-7 relative rounded-2xl overflow-hidden aspect-[16/10] bg-[#121215] cursor-pointer group" onclick="openLightbox('img-card1')">
+            <img id="img-card1" src="img/shot-4.png" alt="BuildSim — Симулятор стройки" class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                 onerror="this.src='https://placehold.co/960x600/18181B/FACC15?text=BuildSim'" />
+          </div>
+
+          <div class="lg:col-span-5 flex flex-col">
+            <div class="inline-flex items-center gap-2 text-xs font-semibold text-pryanik-gold mb-3">
+              <span class="inline-block w-2 h-2 rounded-full bg-pryanik-gold animate-pulse"></span>
+              <span>PC • Steam (В разработке)</span>
+            </div>
+            <h3 class="font-display font-black text-2xl sm:text-3xl text-white mb-4">
+              BuildSim
+            </h3>
+            <p class="text-zinc-300 text-sm sm:text-base leading-relaxed mb-6">
+              Симулятор стройки и управления строительной компанией, где вы выступаете главным архитектором и руководителем: проектируйте здания, заказывайте материалы, нанимайте бригады и следите за бюджетом без лишней рутины.
+            </p>
+            <div class="flex flex-wrap gap-3">
+              <a href="#contact" class="btn-press-glow px-6 py-3 rounded-full bg-pryanik-gold hover:bg-pryanik-goldRich text-black font-extrabold text-xs sm:text-sm text-center transition">
+                Следить за релизом
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Галерея из 3 кадров -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
+          <div class="relative rounded-2xl overflow-hidden aspect-video bg-[#121215] cursor-pointer group" onclick="openLightbox('img-shot1')">
+            <img id="img-shot1" src="img/shot-1.jpg" alt="BuildSim кадр 1" class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                 onerror="this.src='https://placehold.co/640x360/18181B/FACC15?text=BuildSim+1'" />
+          </div>
+          <div class="relative rounded-2xl overflow-hidden aspect-video bg-[#121215] cursor-pointer group" onclick="openLightbox('img-shot2')">
+            <img id="img-shot2" src="img/shot-2.jpg" alt="BuildSim кадр 2" class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                 onerror="this.src='https://placehold.co/640x360/18181B/FACC15?text=BuildSim+2'" />
+          </div>
+          <div class="relative rounded-2xl overflow-hidden aspect-video bg-[#121215] cursor-pointer group" onclick="openLightbox('img-shot3')">
+            <img id="img-shot3" src="img/shot-3.jpg" alt="BuildSim кадр 3" class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                 onerror="this.src='https://placehold.co/640x360/18181B/FACC15?text=BuildSim+3'" />
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ПОЛНОЭКРАННЫЙ БЛОК «ВЕБ ИГРЫ» (ЗАВОДНАЯ МЫШКА С 2D-МЫШКОЙ И БУКВОЙ-СЫРОМ «Р») -->
+  <section id="web-games" class="relative w-full py-16 sm:py-24 overflow-hidden border-y border-pryanik-gold/25"
+           style="background-color:#E59E54; background-image:url('img/mouse-bg.jpg'); background-size:cover; background-position:center;">
+    <!-- Лёгкая тёплая вуаль для контраста текста -->
+    <div class="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/45 via-black/25 to-black/55"></div>
+
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-8">
+      <!-- Заголовок «ВЕБ ИГРЫ» с буквой-сыром «Р» и бегущей 2D-мышкой -->
+      <div class="relative flex flex-col items-center justify-center mb-10 sm:mb-14 pt-6">
+        <div class="relative inline-flex items-center justify-center">
+          <h2 class="font-display font-black text-3xl sm:text-5xl lg:text-6xl uppercase tracking-wider text-white drop-shadow-[0_6px_18px_rgba(0,0,0,0.65)] select-none">
+            ВЕБ ИГ<span class="cheese-letter-r relative mx-0.5 align-middle" title="Сырная буква Р">
+              <svg viewBox="0 0 64 72" class="inline-block w-[0.78em] h-[0.95em] -mt-1.5 drop-shadow-[0_4px_10px_rgba(0,0,0,0.5)]" aria-label="Р">
+                <path d="M8 6 H38 C52 6 60 15 60 28 C60 41 52 50 38 50 H22 V66 H8 Z" fill="#FACC15" stroke="#881337" stroke-width="4" stroke-linejoin="round"/>
+                <path d="M22 20 H36 C42 20 46 23 46 28 C46 33 42 36 36 36 H22 Z" fill="#E59E54" stroke="#881337" stroke-width="3.5"/>
+                <circle cx="16" cy="40" r="3.5" fill="#D97706"/>
+                <circle cx="48" cy="16" r="2.8" fill="#D97706"/>
+                <circle cx="15" cy="56" r="2.6" fill="#D97706"/>
+              </svg>
+            </span>Ы
+          </h2>
+
+          <!-- Бегущая 2D заводная мышка в SVG (по вашему скриншоту) -->
+          <div class="pointer-events-none absolute -top-9 sm:-top-11 right-[18%] sm:right-[20%] z-20 mouse-runner-track">
+            <div class="mouse-wobble">
+              <svg viewBox="0 0 110 80" class="w-16 h-12 sm:w-24 sm:h-16 drop-shadow-[0_8px_12px_rgba(0,0,0,0.55)]" aria-hidden="true">
+                <!-- Поворачиваем мышку влево, чтобы она бежала справа налево к букве «Р» -->
+                <g transform="translate(55,40) rotate(-90) scale(0.9)">
+                  <!-- Заводной ключик сзади -->
+                  <g class="mouse-key" transform="translate(0, 24)">
+                    <rect x="-3" y="0" width="6" height="10" rx="2" fill="#09090B"/>
+                    <circle cx="-7" cy="12" r="5.5" fill="none" stroke="#09090B" stroke-width="3.8"/>
+                    <circle cx="7" cy="12" r="5.5" fill="none" stroke="#09090B" stroke-width="3.8"/>
+                  </g>
+                  <!-- Тело мышки с тёмно-бордовым контуром -->
+                  <path d="M0 -30 C12 -18, 22 -4, 21 10 C20 22, 11 28, 0 28 C-11 28, -20 22, -21 10 C-22 -4, -12 -18, 0 -30 Z"
+                        fill="#8C6239" stroke="#6E0D25" stroke-width="3.2" stroke-linejoin="round"/>
+                  <!-- Левое и правое тёмно-коричневые ушки -->
+                  <path d="M-8 -8 C-22 -14, -29 -2, -22 8 C-17 14, -9 10, -7 2 Z" fill="#5B3A18" stroke="#6E0D25" stroke-width="2.5"/>
+                  <path d="M8 -8 C22 -14, 29 -2, 22 8 C17 14, 9 10, 7 2 Z" fill="#5B3A18" stroke="#6E0D25" stroke-width="2.5"/>
+                  <!-- Глазки-бусинки -->
+                  <ellipse cx="-6.5" cy="-12" rx="3" ry="4" fill="#18181B"/>
+                  <ellipse cx="6.5" cy="-12" rx="3" ry="4" fill="#18181B"/>
+                  <!-- Чёрный носик -->
+                  <ellipse cx="0" cy="-29" rx="4.5" ry="3" fill="#18181B" stroke="#6E0D25" stroke-width="1.5"/>
+                </g>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Две полупрозрачные карточки поверх сырного фона -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl mx-auto">
+        <div class="rounded-3xl bg-[#121215]/78 backdrop-blur-md border border-pryanik-gold/30 p-6 sm:p-8 shadow-2xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-pryanik-gold/20 text-pryanik-gold text-xs font-bold mb-4">
+            <span>Уже доступна</span>
+          </div>
+          <h3 class="font-display font-black text-2xl sm:text-3xl text-white mb-3">
+            Заводная мышка
+          </h3>
+          <p class="text-zinc-200 text-sm sm:text-base leading-relaxed mb-6">
+            2D-головоломка с видом сверху и простым управлением на таймингах: нажал и удержал — мышка бежит к сыру, отпустил — стоит и вращается вокруг своей оси.
+          </p>
+          <a href="https://vk.ru/pryanik.games" target="_blank" rel="noopener noreferrer"
+             class="btn-press-glow inline-flex items-center justify-center px-7 py-3.5 rounded-full bg-pryanik-gold hover:bg-pryanik-goldRich text-black font-extrabold text-sm transition shadow-[0_10px_28px_rgba(250,204,21,0.35)]">
+            Играть в ВК
+          </a>
+        </div>
+
+        <div class="rounded-3xl bg-[#121215]/78 backdrop-blur-md border border-white/15 p-6 sm:p-8 shadow-2xl flex flex-col justify-center">
+          <h4 class="font-display font-bold text-lg text-pryanik-gold mb-4">
+            Что внутри игры:
+          </h4>
+          <ul class="space-y-3 text-zinc-200 text-sm sm:text-base">
+            <li class="flex items-start gap-2.5">
+              <span class="text-pryanik-gold font-bold">◆</span>
+              <span>Уровни с лабиринтами, ловушками и движущимися препятствиями</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="text-pryanik-gold font-bold">◆</span>
+              <span>Сбор шестерёнок и открытие новых обликов</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="text-pryanik-gold font-bold">◆</span>
+              <span>Короткие динамичные партии прямо в браузере</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- СЕКЦИЯ «О НАС» С ЖЁЛТЫМ ЗАГОЛОВКОМ И ВРАЩАЮЩИМИСЯ 3D-ЗВЁЗДАМИ НА ФОНЕ -->
+  <section id="about" class="relative z-20 py-14 sm:py-24 overflow-hidden">
+    <div id="about-three-container" class="max-w-7xl mx-auto px-6 sm:px-14 py-16 sm:py-24 relative rounded-[36px] overflow-hidden">
+      <!-- Фоновая вращающаяся 3D-анимация звёзд Three.js -->
+      <canvas id="about-three-canvas" aria-hidden="true"></canvas>
+
+      <!-- Мягкое затемнение по центру для идеальной читаемости текста -->
+      <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(18,18,21,0.72)_0%,rgba(18,18,21,0.12)_70%)] z-[1]" aria-hidden="true"></div>
+
+      <div class="relative z-10 max-w-2xl mx-auto text-center">
+        <h2 class="font-display font-black text-3xl sm:text-5xl uppercase tracking-wider text-pryanik-gold mb-6 drop-shadow-[0_6px_22px_rgba(0,0,0,0.75)]">
+          О НАС
+        </h2>
+        <p class="text-zinc-200 text-sm sm:text-base lg:text-lg leading-relaxed drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]">
+          <strong class="text-pryanik-gold font-semibold">PRYANIK GAMES</strong> — инди-студия, создающая игры с душой. Мы уважаем время игрока, поэтому делаем ставку на глубокий, увлекательный геймплей и живые интерактивные миры без лишней рутины. Мы открыто делимся процессом разработки с комьюнити и превращаем создание каждой игры в общую историю с игроками.
         </p>
       </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div class="glass-card rounded-3xl p-7 reveal">
-          <div class="w-12 h-12 rounded-2xl bg-pryanik-gold/15 border border-pryanik-gold/30 flex items-center justify-center text-pryanik-gold mb-5 font-display font-black text-lg">
-            01
-          </div>
-          <h3 class="font-display font-bold text-lg text-white mb-2">Уважение к времени</h3>
-          <p class="text-zinc-400 text-sm leading-relaxed">
-            Никакого бессмысленного гринда и искусственного растягивания. Каждая механика работает на удовольствие от игры.
-          </p>
-        </div>
-
-        <div class="glass-card rounded-3xl p-7 reveal" style="transition-delay: 100ms;">
-          <div class="w-12 h-12 rounded-2xl bg-pryanik-gold/15 border border-pryanik-gold/30 flex items-center justify-center text-pryanik-gold mb-5 font-display font-black text-lg">
-            02
-          </div>
-          <h3 class="font-display font-bold text-lg text-white mb-2">Открытая разработка</h3>
-          <p class="text-zinc-400 text-sm leading-relaxed">
-            Делимся закулисьем, концептами и прогрессом прямо в соцсетях и прислушиваемся к идеям комьюнити.
-          </p>
-        </div>
-
-        <div class="glass-card rounded-3xl p-7 reveal" style="transition-delay: 200ms;">
-          <div class="w-12 h-12 rounded-2xl bg-pryanik-gold/15 border border-pryanik-gold/30 flex items-center justify-center text-pryanik-gold mb-5 font-display font-black text-lg">
-            03
-          </div>
-          <h3 class="font-display font-bold text-lg text-white mb-2">Чистый стиль</h3>
-          <p class="text-zinc-400 text-sm leading-relaxed">
-            Любим выразительный визуал, понятный интерфейс и приятную физику, от которой невозможно оторваться.
-          </p>
-        </div>
-      </div>
     </div>
   </section>
 
-  <!-- ГАЛЕРЕЯ КАДРОВ -->
-  <section id="gallery" class="relative py-20 sm:py-28 z-10">
-    <div class="max-w-7xl mx-auto px-4 sm:px-8">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10 reveal">
-        <div>
-          <span class="text-xs font-bold uppercase tracking-[0.2em] text-pryanik-gold">Визуал</span>
-          <h2 class="font-display font-black text-2xl sm:text-4xl uppercase text-white mt-2">
-            Атмосфера проектов
+  <!-- БЛОК КОМЬЮНИТИ И ОБРАТНОЙ СВЯЗИ -->
+  <section id="community" class="py-10 sm:py-16">
+    <div id="contact" class="max-w-7xl mx-auto px-4 sm:px-8">
+      <div class="rounded-[32px] bg-[#1C1C22] border-2 border-pryanik-gold/60 p-7 sm:p-12 flex flex-col lg:flex-row items-center justify-between gap-8 shadow-2xl">
+        <div class="max-w-xl text-center lg:text-left">
+          <h2 class="font-display font-black text-2xl sm:text-3xl uppercase text-white leading-tight mb-3">
+            Оставайтесь на связи со студией
           </h2>
-        </div>
-        <p class="text-zinc-400 text-xs sm:text-sm">Нажмите на кадр, чтобы открыть во весь экран</p>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        <div class="glass-card rounded-2xl overflow-hidden aspect-video cursor-pointer group reveal" onclick="openLightbox('img-shot1')">
-          <img id="img-shot1" src="img/shot-1.jpg" alt="BuildSim — кадр 1" class="w-full h-full object-cover group-hover:scale-105 transition duration-700" />
-        </div>
-        <div class="glass-card rounded-2xl overflow-hidden aspect-video cursor-pointer group reveal" style="transition-delay: 80ms;" onclick="openLightbox('img-shot2')">
-          <img id="img-shot2" src="img/shot-2.jpg" alt="BuildSim — кадр 2" class="w-full h-full object-cover group-hover:scale-105 transition duration-700" />
-        </div>
-        <div class="glass-card rounded-2xl overflow-hidden aspect-video cursor-pointer group sm:col-span-2 lg:col-span-1 reveal" style="transition-delay: 160ms;" onclick="openLightbox('img-shot3')">
-          <img id="img-shot3" src="img/shot-3.jpg" alt="BuildSim — кадр 3" class="w-full h-full object-cover group-hover:scale-105 transition duration-700" />
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- КОМЬЮНИТИ И CTA -->
-  <section id="community" class="relative py-20 sm:py-28 z-10">
-    <div class="max-w-6xl mx-auto px-4 sm:px-8">
-      <div class="glass-card rounded-[36px] p-8 sm:p-14 relative overflow-hidden text-center reveal">
-        <div class="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[480px] h-[240px] rounded-full bg-pryanik-gold/15 blur-[100px]"></div>
-
-        <div class="relative z-10 max-w-2xl mx-auto">
-          <span class="inline-block text-xs font-bold uppercase tracking-[0.22em] text-pryanik-gold mb-4">PRYANIK Community</span>
-          <h2 class="font-display font-black text-2xl sm:text-5xl uppercase text-white leading-tight mb-5">
-            Станьте частью истории
-          </h2>
-          <p class="text-zinc-300 text-sm sm:text-base leading-relaxed mb-8">
-            Подписывайтесь на наши площадки, участвуйте в обсуждении механик BuildSim, тестируйте новые версии и общайтесь напрямую с разработчиками.
+          <p class="text-zinc-300 text-sm sm:text-base leading-relaxed">
+            Следите за разработкой <strong class="text-pryanik-gold">BuildSim</strong>, делитесь идеями и общайтесь с командой PRYANIK GAMES в наших официальных сообществах.
           </p>
+        </div>
 
-          <div class="flex flex-col sm:flex-row items-center justify-center gap-3.5">
-            <a href="https://discord.gg/FCuTUznvB" target="_blank" rel="noopener noreferrer"
-              class="magnetic-btn w-full sm:w-auto px-8 py-4 rounded-full bg-pryanik-gold text-black font-extrabold text-sm">
-              Зайти в Discord
-            </a>
-            <a href="https://vk.ru/pryanik.games" target="_blank" rel="noopener noreferrer"
-              class="w-full sm:w-auto px-8 py-4 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-white font-bold text-sm transition">
-              Группа ВКонтакте
-            </a>
-            <a href="https://www.youtube.com/@ConstructionSimulatorGame" target="_blank" rel="noopener noreferrer"
-              class="w-full sm:w-auto px-8 py-4 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-white font-bold text-sm transition">
-              YouTube
-            </a>
-          </div>
+        <div class="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3 w-full lg:w-auto">
+          <button type="button" onclick="showToast('Переход на страницу BuildSim в Steam для добавления в вишлист!')"
+            class="btn-press-glow w-full sm:w-auto px-7 py-3.5 rounded-full bg-pryanik-gold hover:bg-pryanik-goldRich text-black font-extrabold text-sm transition shadow-[0_10px_28px_rgba(250,204,21,0.3)]">
+            Добавить в вишлист BuildSim
+          </button>
+          <a href="https://discord.gg/FCuTUznvB" target="_blank" rel="noopener noreferrer"
+            class="btn-press-glow w-full sm:w-auto px-6 py-3.5 rounded-full bg-[#24242D] hover:bg-[#2E2E38] text-zinc-200 border border-white/10 font-bold text-xs sm:text-sm text-center transition">
+            Зайти в Discord
+          </a>
         </div>
       </div>
     </div>
   </section>
 
   <!-- ПОДВАЛ -->
-  <footer class="border-t border-white/[0.06] py-10 relative z-10">
-    <div class="max-w-7xl mx-auto px-4 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
-      <div class="flex items-center gap-2">
-        <span class="font-display font-black text-white">PRYANIK<span class="text-pryanik-gold">.</span></span>
-        <span>Инди-студия разработки игр</span>
+  <footer class="border-t border-white/[0.06] py-8 mt-6">
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-5 text-xs text-zinc-500">
+      <div class="flex items-center gap-2.5">
+        <span class="font-display font-black text-pryanik-gold">PRYANIK GAMES</span>
+        <span>• Инди-студия разработки игр</span>
       </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-3" aria-label="Социальные сети студии PRYANIK GAMES">
+        <a href="https://discord.gg/FCuTUznvB" target="_blank" rel="noopener noreferrer" aria-label="Discord PRYANIK GAMES" title="Discord"
+           class="btn-press-glow w-10 h-10 rounded-full bg-[#1C1C22] border border-white/10 hover:border-pryanik-gold text-zinc-300 hover:text-pryanik-gold flex items-center justify-center transition duration-300">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
+          </svg>
+        </a>
+
+        <a href="https://vk.ru/pryanik.games" target="_blank" rel="noopener noreferrer" aria-label="VK PRYANIK GAMES" title="ВКонтакте"
+           class="btn-press-glow w-10 h-10 rounded-full bg-[#1C1C22] border border-white/10 hover:border-pryanik-gold text-zinc-300 hover:text-pryanik-gold flex items-center justify-center transition duration-300">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M13.162 18.994c.609 0 .858-.406.851-.915-.031-1.917.714-2.949 2.059-1.604 1.488 1.488 1.796 2.519 3.603 2.519h3.2c.808 0 1.126-.26 1.126-.668 0-.863-1.421-2.386-2.625-3.504-1.686-1.565-1.765-1.602-.313-3.486 1.801-2.339 4.157-5.336 2.073-5.336h-3.981c-.772 0-.828.435-1.103 1.083-.995 2.347-2.886 5.387-3.604 4.922-.751-.485-.407-2.406-.35-5.261.015-.754.011-1.271-1.141-1.539-.629-.145-1.241-.205-1.809-.205-2.273 0-3.841.953-2.95 1.119 1.571.293 1.42 3.692 1.054 5.16-.638 2.556-3.036-2.024-4.035-4.305-.241-.548-.315-.974-1.175-.974h-3.255c-.492 0-.787.16-.787.516 0 .602 2.96 6.72 5.786 9.77 2.756 2.975 5.48 2.708 7.376 2.708z"/>
+          </svg>
+        </a>
+
+        <a href="https://www.youtube.com/@ConstructionSimulatorGame" target="_blank" rel="noopener noreferrer" aria-label="YouTube PRYANIK GAMES" title="YouTube"
+           class="btn-press-glow w-10 h-10 rounded-full bg-[#1C1C22] border border-white/10 hover:border-pryanik-gold text-zinc-300 hover:text-pryanik-gold flex items-center justify-center transition duration-300">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+          </svg>
+        </a>
+      </div>
+
       <div>© 2026 PRYANIK GAMES. Все права защищены.</div>
     </div>
   </footer>
 
-  <!-- LIGHTBOX -->
-  <div id="lightboxModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/90 p-4 backdrop-blur-md" onclick="closeLightbox()">
+  <!-- МОДАЛЬНОЕ ОКНО ПРОСМОТРА КАРТИНКИ -->
+  <div id="lightboxModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/90 p-4 backdrop-blur-sm" onclick="closeLightbox()">
     <div class="relative max-w-5xl w-full" onclick="event.stopPropagation()">
-      <button type="button" onclick="closeLightbox()" class="absolute -top-12 right-0 px-5 py-2 rounded-full bg-pryanik-gold text-black font-bold text-xs">
+      <button type="button" onclick="closeLightbox()"
+        class="absolute -top-11 right-0 px-4 py-1.5 rounded-full bg-pryanik-gold text-black font-bold text-xs">
         Закрыть ✕
       </button>
-      <img id="lightboxImg" src="" alt="Просмотр кадра" class="w-full max-h-[82vh] object-contain rounded-2xl border border-pryanik-gold/30 shadow-2xl" />
+      <img id="lightboxImg" src="" alt="Просмотр изображения" class="w-full max-h-[82vh] object-contain rounded-2xl border border-pryanik-gold/30 shadow-2xl" />
     </div>
   </div>
 
   <!-- МОДАЛЬНОЕ ОКНО СВЯЗИ -->
-  <div id="contactModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 p-4 backdrop-blur-md" onclick="closeContactModal()">
-    <div class="relative max-w-md w-full glass-card rounded-3xl p-6 sm:p-8" onclick="event.stopPropagation()">
+  <div id="contactModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 p-4 backdrop-blur-sm" onclick="closeContactModal()">
+    <div class="relative max-w-md w-full rounded-3xl bg-[#1C1C22] border border-pryanik-gold/30 p-6 sm:p-8 shadow-2xl" onclick="event.stopPropagation()">
       <div class="flex items-center justify-between mb-4">
-        <h3 class="font-display font-bold text-lg text-white">Связаться с нами</h3>
-        <button type="button" onclick="closeContactModal()" class="text-zinc-400 hover:text-white font-bold">✕</button>
+        <h3 class="font-display font-bold text-lg text-white">Связаться с PRYANIK</h3>
+        <button type="button" onclick="closeContactModal()" class="text-zinc-400 hover:text-white text-sm font-bold">✕</button>
       </div>
-      <p class="text-zinc-400 text-xs sm:text-sm mb-5">
-        Напишите нам по вопросам сотрудничества, тестирования или прессы:
+      <p class="text-zinc-400 text-xs sm:text-sm mb-4">
+        Оставьте сообщение по сотрудничеству, тестированию BuildSim или вопросам к студии:
       </p>
       <form id="contactForm" class="space-y-3" onsubmit="submitContactForm(event)">
         <input type="text" required placeholder="Ваше имя или ник"
-          class="w-full px-4 py-3 rounded-xl bg-black/50 border border-white/10 focus:border-pryanik-gold outline-none text-sm text-white" />
-        <input type="email" required placeholder="Email или Telegram"
-          class="w-full px-4 py-3 rounded-xl bg-black/50 border border-white/10 focus:border-pryanik-gold outline-none text-sm text-white" />
-        <textarea rows="3" required placeholder="Ваше сообщение..."
-          class="w-full px-4 py-3 rounded-xl bg-black/50 border border-white/10 focus:border-pryanik-gold
+          class="w-full px-4 py-3 rounded-xl bg-[#121215] border border-white/10 focus:border-pryanik-gold outline-none text-sm text-white" />
+        <input type="email" required placeholder="Email или Telegram (@username)"
+          class="w-full px-4 py-3 rounded-xl bg-[#121215] border border-white/10 focus:border-pryanik-gold outline-none text-sm text-white" />
+        <textarea rows="3" required placeholder="Сообщение для PRYANIK GAMES..."
+          class="w-full px-4 py-3 rounded-xl bg-[#121215] border border-white/10 focus:border-pryanik-gold outline-none text-sm text-white"></textarea>
+        <button type="submit"
+          class="btn-press-glow w-full py-3 rounded-full bg-pryanik-gold hover:bg-pryanik-goldRich text-black font-extrabold text-sm transition">
+          Отправить сообщение
+        </button>
+      </form>
+      <div id="contactSuccess" class="hidden mt-4 p-3 rounded-xl bg-pryanik-gold/15 border border-pryanik-gold/40 text-pryanik-gold text-xs font-semibold text-center">
+        Спасибо! Сообщение подготовлено для команды PRYANIK GAMES.
+      </div>
+    </div>
+  </div>
+
+  <!-- ВСПЛЫВАЮЩЕЕ УВЕДОМЛЕНИЕ -->
+  <div id="toastMsg" class="fixed bottom-5 right-5 z-50 hidden px-5 py-3 rounded-full bg-pryanik-gold text-black font-bold text-xs shadow-2xl"></div>
+
+  <script>
+    function showToast(text) {
+      const toast = document.getElementById('toastMsg');
+      toast.textContent = text;
+      toast.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3000);
+    }
+
+    function openLightbox(imgId) {
+      const img = document.getElementById(imgId);
+      if (img && img.src) {
+        document.getElementById('lightboxImg').src = img.src;
+        const modal = document.getElementById('lightboxModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeLightbox() {
+      const modal = document.getElementById('lightboxModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openContactModal() {
+      const modal = document.getElementById('contactModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeContactModal() {
+      const modal = document.getElementById('contactModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function submitContactForm(e) {
+      e.preventDefault();
+      document.getElementById('contactSuccess').classList.remove('hidden');
+      e.target.reset();
+      setTimeout(() => {
+        closeContactModal();
+        document.getElementById('contactSuccess').classList.add('hidden');
+        showToast('Сообщение отправлено!');
+      }, 1500);
+    }
+
+    // Создаёт объёмную 3D-геометрию пятиконечной звезды
+    function createStarGeometry(outerRadius, innerRadius, depth) {
+      const shape = new THREE.Shape();
+      const spikes = 5;
+      for (let i = 0; i < spikes * 2; i++) {
+        const radius = i % 2 === 0 ? outerRadius : innerRadius;
+        const angle = (i / (spikes * 2)) * Math.PI * 2 - Math.PI / 2;
+        const x = Math.cos(angle) * radius;
+        const y = Math.sin(angle) * radius;
+        if (i === 0) shape.moveTo(x, y);
+        else shape.lineTo(x, y);
+      }
+      shape.closePath();
+
+      const extrudeSettings = {
+        depth: depth,
+        bevelEnabled: true,
+        bevelSegments: 2,
+        steps: 1,
+        bevelSize: 0.04,
+        bevelThickness: 0.04
+      };
+      const geo = new THREE.ExtrudeGeometry(shape, extrudeSettings);
+      geo.center();
+      return geo;
+    }
+
+    // Интерактивная 3D-сцена со звёздами внутри блока «О НАС»
+    function initAboutThreeStars() {
+      const container = document.getElementById('about-three-container');
+      const canvas = document.getElementById('about-three-canvas');
+      if (!container || !canvas || typeof THREE === 'undefined') return;
+
+      const width = container.clientWidth || 800;
+      const height = container.clientHeight || 420;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
+      camera.position.z = 9.5;
+
+      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+      const keyLight = new THREE.PointLight(0xfacc15, 2.5, 30);
+      keyLight.position.set(5, 4, 6);
+      scene.add(keyLight);
+      const rimLight = new THREE.PointLight(0xfde047, 1.4, 24);
+      rimLight.position.set(-5, -3, 5);
+      scene.add(rimLight);
+
+      const group = new THREE.Group();
+      scene.add(group);
+
+      const goldMat = new THREE.MeshStandardMaterial({
+        color: 0xfacc15,
+        metalness: 0.8,
+        roughness: 0.2
+      });
+      const wireMat = new THREE.MeshBasicMaterial({
+        color: 0xfacc15,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.28
+      });
+
+      const torus1 = new THREE.Mesh(new THREE.TorusGeometry(3.6, 0.035, 16, 100), wireMat);
+      torus1.rotation.x = 1.15;
+      group.add(torus1);
+
+      const torus2 = new THREE.Mesh(new THREE.TorusGeometry(4.7, 0.025, 16, 100), wireMat);
+      torus2.rotation.y = 0.85;
+      group.add(torus2);
+
+      const starGeo = createStarGeometry(0.46, 0.2, 0.14);
+      const stars = [];
+      const starCount = 16;
+
+      for (let i = 0; i < starCount; i++) {
+        const mesh = new THREE.Mesh(starGeo, i % 3 === 0 ? goldMat : wireMat);
+        const angle = (i / starCount) * Math.PI * 2;
+        const radius = 3.8 + (i % 4) * 0.95;
+        mesh.position.set(
+          Math.cos(angle) * radius,
+          Math.sin(i * 1.9) * 2.2,
+          Math.sin(angle) * 2.0 - 1.2
+        );
+        const s = 0.55 + (i % 3) * 0.35;
+        mesh.scale.set(s, s, s);
+        group.add(mesh);
+        stars.push({ mesh, speed: 0.38 + (i % 5) * 0.16, offset: i * 0.7 });
+      }
+
+      const pCount = 140;
+      const positions = new Float32Array(pCount * 3);
+      for (let i = 0; i < pCount * 3; i += 3) {
+        positions[i] = (Math.random() - 0.5) * 18;
+        positions[i + 1] = (Math.random() - 0.5) * 9;
+        positions[i + 2] = (Math.random() - 0.5) * 8;
+      }
+      const pGeo = new THREE.BufferGeometry();
+      pGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      const pMat = new THREE.PointsMaterial({ color: 0xfacc15, size: 0.06, transparent: true, opacity: 0.55 });
+      const particles = new THREE.Points(pGeo, pMat);
+      scene.add(particles);
+
+      let mouseX = 0, mouseY = 0;
+      window.addEventListener('mousemove', (e) => {
+        mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+        mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+      }, { passive: true });
+
+      window.addEventListener('resize', () => {
+        const w = container.clientWidth || 800;
+        const h = container.clientHeight || 420;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      }, { passive: true });
+
+      const clock = new THREE.Clock();
+      function animate() {
+        requestAnimationFrame(animate);
+        const t = clock.getElapsedTime();
+
+        group.rotation.y += (mouseX * 0.3 - group.rotation.y) * 0.04;
+        group.rotation.x += (mouseY * 0.2 - group.rotation.x) * 0.04;
+
+        torus1.rotation.z = t * 0.14;
+        torus2.rotation.x = t * 0.1;
+        particles.rotation.y = t * 0.03;
+
+        for (const s of stars) {
+          s.mesh.rotation.x = t * s.speed * 0.7;
+          s.mesh.rotation.y = t * s.speed;
+          s.mesh.position.y += Math.sin(t + s.offset) * 0.0022;
+        }
+
+        renderer.render(scene, camera);
+      }
+      animate();
+    }
+
+    // Золотой «ракетный» шлейф за курсором
+    function initCursorTrail() {
+      const canvas = document.getElementById('cursor-trail-canvas');
+      if (!canvas || window.matchMedia('(pointer: coarse)').matches) return;
+      const ctx = canvas.getContext('2d');
+      let width = canvas.width = window.innerWidth;
+      let height = canvas.height = window.innerHeight;
+      const points = [];
+
+      window.addEventListener('resize', () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      }, { passive: true });
+
+      window.addEventListener('mousemove', (e) => {
+        points.push({ x: e.clientX, y: e.clientY, life: 1 });
+        if (points.length > 28) points.shift();
+      }, { passive: true });
+
+      function renderTrail() {
+        ctx.clearRect(0, 0, width, height);
+        for (let i = 1; i < points.length; i++) {
+          const p0 = points[i - 1];
+          const p1 = points[i];
+          const ratio = i / points.length;
+          ctx.beginPath();
+          ctx.moveTo(p0.x, p0.y);
+          ctx.lineTo(p1.x, p1.y);
+          ctx.strokeStyle = `rgba(250, 204, 21, ${(ratio * p1.life * 0.75).toFixed(3)})`;
+          ctx.lineWidth = Math.max(1, ratio * 6);
+          ctx.lineCap = 'round';
+          ctx.stroke();
+        }
+        for (let i = points.length - 1; i >= 0; i--) {
+          points[i].life -= 0.045;
+          if (points[i].life <= 0) points.splice(i, 1);
+        }
+        requestAnimationFrame(renderTrail);
+      }
+      renderTrail();
+    }
+
+    // Магнитные кнопки при наведении
+    function initMagneticButtons() {
+      if (window.matchMedia('(pointer: coarse)').matches) return;
+      document.querySelectorAll('.btn-press-glow').forEach((btn) => {
+        btn.addEventListener('mousemove', (e) => {
+          const rect = btn.getBoundingClientRect();
+          const dx = (e.clientX - (rect.left + rect.width / 2)) * 0.18;
+          const dy = (e.clientY - (rect.top + rect.height / 2)) * 0.22;
+          btn.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(1.04)`;
+        });
+        btn.addEventListener('mouseleave', () => {
+          btn.style.transform = '';
+        });
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initAboutThreeStars();
+      initCursorTrail();
+      initMagneticButtons();
+
+      // Интерактивные стики и 3D-наклон главного джойстика
+      const heroSection = document.getElementById('home');
+      const tiltWrapper = document.getElementById('gamepad-tilt-wrapper');
+      const stickLeft = document.getElementById('gamepad-stick-left');
+      const stickRight = document.getElementById('gamepad-stick-right');
+
+      window.addEventListener('mousemove', (e) => {
+        if (!stickLeft || !stickRight || !tiltWrapper) return;
+        const rect = tiltWrapper.getBoundingClientRect();
+        if (!rect || rect.width === 0) return;
+
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+        const dx = e.clientX - centerX;
+        const dy = e.clientY - centerY;
+        const angle = Math.atan2(dy, dx);
+        const maxOffset = 9.5;
+        const distance = Math.min(maxOffset, Math.hypot(dx, dy) / 26);
+
+        const stickX = (Math.cos(angle) * distance).toFixed(2);
+        const stickY = (Math.sin(angle) * distance).toFixed(2);
+        const transformVal = `translate(${stickX}px, ${stickY}px)`;
+
+        stickLeft.style.transform = transformVal;
+        stickRight.style.transform = transformVal;
+      }, { passive: true });
+
+      if (heroSection && tiltWrapper) {
+        heroSection.addEventListener('mousemove', (e) => {
+          const rect = heroSection.getBoundingClientRect();
+          const normX = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+          const normY = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+          const rotateY = normX * 11;
+          const rotateX = -normY * 9;
+          tiltWrapper.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale(1.02)`;
+        }, { passive: true });
+        heroSection.addEventListener('mouseleave', () => {
+          tiltWrapper.style.transform = 'rotateX(0deg) rotateY(0deg) scale(1)';
+        });
+      }
+
+      // Подсветка активного пункта меню при скролле
+      const navLinks = document.querySelectorAll('.nav-pill-link');
+      const sectionIds = ['home', 'projects', 'web-games', 'about', 'community'];
+      const sections = sectionIds.map((id) => document.getElementById(id)).filter(Boolean);
+
+      function setActiveNavLink(activeId) {
+        navLinks.forEach((link) => {
+          const isMatch = link.getAttribute('data-nav-target') === activeId;
+          if (isMatch) {
+            link.classList.add('bg-pryanik-gold', 'text-black', 'font-bold');
+            link.classList.remove('text-zinc-200', 'hover:text-white', 'font-medium');
+          } else {
+            link.classList.remove('bg-pryanik-gold', 'text-black', 'font-bold');
+            link.classList.add('text-zinc-200', 'hover:text-white', 'font-medium');
+          }
+        });
+      }
+
+      function updateActiveSectionOnScroll() {
+        const scrollMarker = window.scrollY + window.innerHeight * 0.35;
+        let currentSectionId = sectionIds[0];
+
+        for (const section of sections) {
+          if (scrollMarker >= section.offsetTop) {
+            currentSectionId = section.id;
+          }
+        }
+
+        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24) {
+          currentSectionId = sectionIds[sectionIds.length - 1];
+        }
+
+        setActiveNavLink(currentSectionId);
+      }
+
+      navLinks.forEach((link) => {
+        link.addEventListener('click', () => {
+          const targetId = link.getAttribute('data-nav-target');
+          if (targetId) setActiveNavLink(targetId);
+        });
+      });
+
+      window.addEventListener('scroll', updateActiveSectionOnScroll, { passive: true });
+      window.addEventListener('resize', updateActiveSectionOnScroll, { passive: true });
+      updateActiveSectionOnScroll();
+    });
+  </script>
+</body>
+</html>
