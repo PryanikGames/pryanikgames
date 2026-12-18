@@ -179,13 +179,32 @@
       pointer-events: none;
     }
 
-    /* Интерактивные анимированные плашки («Заводная мышка» и «Что внутри игры») */
-    .interactive-card {
-      position: relative;
-      overflow: hidden;
-      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
-      -webkit-tap-highlight-color: transparent;
-      will-change: transform;
+    /* Падающие котошарики на фоне блока «Котошарики: Сортировка» */
+    @keyframes catBallFall {
+      0% {
+        transform: translate3d(0, -90px, 0) rotate(var(--start-rot, 0deg));
+        opacity: 0;
+      }
+      10% {
+        opacity: 0.92;
+      }
+      88% {
+        opacity: 0.92;
+      }
+      100% {
+        transform: translate3d(var(--drift-x, 24px), 780px, 0) rotate(var(--end-rot, 240deg));
+        opacity: 0;
+      }
+    }
+    .falling-cat-ball {
+      position: absolute;
+      top: 0;
+      pointer-events: none;
+      will-change: transform, opacity;
+      animation-name: catBallFall;
+      animation-timing-function: linear;
+      animation-iteration-count: infinite;
+      filter: drop-shadow(0 8px 14px rgba(24, 24, 27, 0.28));
     }
     .interactive-card::before {
       content: "";
@@ -570,41 +589,52 @@
     </div>
   </section>
 
-  <!-- ПОЛНОЭКРАННЫЙ БЛОК «ВЕБ ИГРЫ» (ЗАВОДНАЯ МЫШКА С 2D-МЫШКОЙ И БУКВОЙ-СЫРОМ «Р») -->
-  <section id="web-games" class="relative w-full py-16 sm:py-24 overflow-hidden border-y border-pryanik-gold/25"
+  <!-- ОТДЕЛЬНЫЙ ЗАГОЛОВОК «ВЕБ ИГРЫ» ЧИСТО БЕЛЫМИ БУКВАМИ ПЕРЕД ЗАВОДНОЙ МЫШКОЙ -->
+  <div id="web-games" class="w-full bg-[#121215] pt-12 pb-8 sm:pt-16 sm:pb-10 text-center">
+    <div class="max-w-7xl mx-auto px-4 sm:px-8">
+      <h2 class="font-display font-black text-3xl sm:text-5xl lg:text-6xl uppercase tracking-wider text-white">
+        ВЕБ ИГРЫ
+      </h2>
+    </div>
+  </div>
+
+  <!-- ПОЛНОЭКРАННЫЙ БЛОК «ЗАВОДНАЯ МЫШКА» С 2D-МЫШКОЙ И БУКВОЙ-СЫРОМ «О» -->
+  <section id="windup-mouse" class="relative w-full py-16 sm:py-24 overflow-hidden border-y border-pryanik-gold/25"
            style="background-color:#E59E54; background-image:url('img/mouse-bg.jpg'); background-size:cover; background-position:center;">
     <!-- Лёгкая тёплая вуаль для контраста текста -->
     <div class="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/45 via-black/25 to-black/55"></div>
 
     <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-8">
-      <!-- Заголовок «ВЕБ ИГРЫ» с буквой-сыром «Р» и бегущей 2D-мышкой -->
+      <!-- Заголовок «ЗАВОДНАЯ МЫШКА» с буквой-сыром «О» и бегущей 2D-мышкой -->
       <div class="relative flex flex-col items-center justify-center mb-10 sm:mb-14 pt-6">
         <div class="relative inline-flex items-center justify-center">
-          <h2 class="font-display font-black text-3xl sm:text-5xl lg:text-6xl uppercase tracking-wider text-white drop-shadow-[0_6px_18px_rgba(0,0,0,0.65)] select-none">
-            ВЕБ ИГ<span class="cheese-letter-r relative mx-0.5 align-middle" title="Сырная буква Р">
-              <svg viewBox="0 0 64 72" class="inline-block w-[0.78em] h-[0.95em] -mt-1.5 drop-shadow-[0_4px_10px_rgba(0,0,0,0.5)]" aria-label="Р">
-                <path d="M8 6 H38 C52 6 60 15 60 28 C60 41 52 50 38 50 H22 V66 H8 Z" fill="#FACC15" stroke="#881337" stroke-width="4" stroke-linejoin="round"/>
-                <path d="M22 20 H36 C42 20 46 23 46 28 C46 33 42 36 36 36 H22 Z" fill="#E59E54" stroke="#881337" stroke-width="3.5"/>
-                <circle cx="16" cy="40" r="3.5" fill="#D97706"/>
-                <circle cx="48" cy="16" r="2.8" fill="#D97706"/>
-                <circle cx="15" cy="56" r="2.6" fill="#D97706"/>
+          <h3 class="font-display font-black text-2xl sm:text-4xl lg:text-6xl uppercase tracking-wider text-white drop-shadow-[0_6px_18px_rgba(0,0,0,0.65)] select-none text-center">
+            ЗАВ<span class="cheese-letter-r relative mx-0.5 align-middle" title="Сырная буква О">
+              <svg viewBox="0 0 72 72" class="inline-block w-[0.86em] h-[0.86em] -mt-1.5 drop-shadow-[0_4px_10px_rgba(0,0,0,0.5)]" aria-label="О">
+                <circle cx="36" cy="36" r="30" fill="#FACC15" stroke="#881337" stroke-width="5"/>
+                <circle cx="36" cy="36" r="13" fill="#E59E54" stroke="#881337" stroke-width="4.5"/>
+                <circle cx="19" cy="24" r="3.5" fill="#D97706"/>
+                <circle cx="54" cy="28" r="4" fill="#D97706"/>
+                <circle cx="24" cy="52" r="3" fill="#D97706"/>
+                <circle cx="50" cy="51" r="2.8" fill="#D97706"/>
               </svg>
-            </span>Ы
-          </h2>
+            </span>ДНАЯ МЫШКА
+          </h3>
 
-          <!-- Бегущая 2D заводная мышка в SVG (по вашему скриншоту) -->
-          <div class="pointer-events-none absolute -top-9 sm:-top-11 right-[18%] sm:right-[20%] z-20 mouse-runner-track">
+          <!-- Бегущая 2D заводная мышка в SVG (подбегает и уносит сырную букву «О») -->
+          <div class="pointer-events-none absolute -top-9 sm:-top-11 left-[14%] sm:left-[15%] z-20 mouse-runner-track">
             <div class="mouse-wobble relative flex items-center">
-              <!-- Украденная сырная буква «Р», которую мышка уносит с собой -->
-              <svg viewBox="0 0 64 72" class="carried-cheese-r w-7 h-8 sm:w-10 sm:h-11 -mr-3 sm:-mr-4 mt-1 drop-shadow-[0_4px_10px_rgba(0,0,0,0.55)]" aria-hidden="true">
-                <path d="M8 6 H38 C52 6 60 15 60 28 C60 41 52 50 38 50 H22 V66 H8 Z" fill="#FACC15" stroke="#881337" stroke-width="4" stroke-linejoin="round"/>
-                <path d="M22 20 H36 C42 20 46 23 46 28 C46 33 42 36 36 36 H22 Z" fill="#E59E54" stroke="#881337" stroke-width="3.5"/>
-                <circle cx="16" cy="40" r="3.5" fill="#D97706"/>
-                <circle cx="48" cy="16" r="2.8" fill="#D97706"/>
-                <circle cx="15" cy="56" r="2.6" fill="#D97706"/>
+              <!-- Украденная сырная буква «О», которую мышка уносит с собой -->
+              <svg viewBox="0 0 72 72" class="carried-cheese-r w-7 h-7 sm:w-10 sm:h-10 -mr-3 sm:-mr-4 mt-1 drop-shadow-[0_4px_10px_rgba(0,0,0,0.55)]" aria-hidden="true">
+                <circle cx="36" cy="36" r="30" fill="#FACC15" stroke="#881337" stroke-width="5"/>
+                <circle cx="36" cy="36" r="13" fill="#E59E54" stroke="#881337" stroke-width="4.5"/>
+                <circle cx="19" cy="24" r="3.5" fill="#D97706"/>
+                <circle cx="54" cy="28" r="4" fill="#D97706"/>
+                <circle cx="24" cy="52" r="3" fill="#D97706"/>
+                <circle cx="50" cy="51" r="2.8" fill="#D97706"/>
               </svg>
               <svg viewBox="0 0 110 80" class="w-16 h-12 sm:w-24 sm:h-16 drop-shadow-[0_8px_12px_rgba(0,0,0,0.55)]" aria-hidden="true">
-                <!-- Поворачиваем мышку влево, чтобы она бежала справа налево к букве «Р» -->
+                <!-- Поворачиваем мышку влево, чтобы она бежала справа налево к букве «О» -->
                 <g transform="translate(55,40) rotate(-90) scale(0.9)">
                   <!-- Заводной ключик сзади -->
                   <g class="mouse-key" transform="translate(0, 24)">
@@ -664,6 +694,67 @@
             <li class="feature-item flex items-start gap-2.5">
               <span class="text-pryanik-gold font-bold">◆</span>
               <span>Короткие динамичные партии прямо в браузере</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ПОЛНОЭКРАННЫЙ БЛОК «КОТОШАРИКИ: СОРТИРОВКА» -->
+  <section id="cat-balls" class="relative w-full py-16 sm:py-24 overflow-hidden border-b border-fuchsia-300/30"
+           style="background-color:#B57EDC; background-image:url('img/cat-bg.jpg'); background-size:cover; background-position:center;">
+    <!-- Мягкая вуаль для чёткого контраста текста и стеклянных плашек -->
+    <div class="pointer-events-none absolute inset-0 bg-gradient-to-b from-purple-950/35 via-purple-900/15 to-purple-950/45"></div>
+
+    <!-- Контейнер для падающих разноцветных котошариков на фоне -->
+    <div id="cat-balls-rain" class="pointer-events-none absolute inset-0 overflow-hidden z-[2]" aria-hidden="true"></div>
+
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-8">
+      <!-- Заголовок «КОТОШАРИКИ: СОРТИРОВКА» -->
+      <div class="text-center mb-10 sm:mb-14">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-white text-xs font-bold uppercase tracking-widest mb-4 shadow-lg">
+          <span>🐱 Новый проект</span>
+        </div>
+        <h2 class="font-display font-black text-3xl sm:text-5xl lg:text-6xl uppercase tracking-wider text-white drop-shadow-[0_6px_20px_rgba(59,7,100,0.65)]">
+          КОТОШАРИКИ: <span class="text-pryanik-gold">СОРТИРОВКА</span>
+        </h2>
+      </div>
+
+      <!-- Две стеклянные интерактивные карточки (в стиле «Заводной мышки») -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl mx-auto">
+        <div class="interactive-card reveal-on-scroll rounded-3xl bg-[#121215]/78 backdrop-blur-md border border-fuchsia-300/35 p-6 sm:p-8 shadow-2xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-fuchsia-400/20 text-fuchsia-200 text-xs font-bold mb-4">
+            <span>Головоломка • Сортировка</span>
+          </div>
+          <h3 class="font-display font-black text-2xl sm:text-3xl text-white mb-3">
+            Котошарики: Сортировка
+          </h3>
+          <p class="text-zinc-200 text-sm sm:text-base leading-relaxed mb-6">
+            Уютная и динамичная игра про разноцветных котиков: нажимайте на открытые коробочки, чтобы котики посыпались на конвейер и автоматически рассортировались по своим цветным ячейкам.
+          </p>
+          <a href="https://vk.ru/pryanik.games" target="_blank" rel="noopener noreferrer"
+             class="btn-press-glow inline-flex items-center justify-center px-7 py-3.5 rounded-full bg-pryanik-gold hover:bg-pryanik-goldRich text-black font-extrabold text-sm transition shadow-[0_10px_28px_rgba(250,204,21,0.35)]">
+            Следить в ВК
+          </a>
+        </div>
+
+        <div class="interactive-card reveal-on-scroll rounded-3xl bg-[#121215]/78 backdrop-blur-md border border-white/15 p-6 sm:p-8 shadow-2xl flex flex-col justify-center">
+          <h4 class="font-display font-bold text-lg text-pryanik-gold mb-4">
+            Как играть:
+          </h4>
+          <ul class="space-y-3 text-zinc-200 text-sm sm:text-base">
+            <li class="feature-item flex items-start gap-2.5">
+              <span class="text-pryanik-gold font-bold">◆</span>
+              <span>Нажимайте на открытые коробочки с цветными котиками</span>
+            </li>
+            <li class="feature-item flex items-start gap-2.5">
+              <span class="text-pryanik-gold font-bold">◆</span>
+              <span>Котики падают прямо на движущийся конвейер</span>
+            </li>
+            <li class="feature-item flex items-start gap-2.5">
+              <span class="text-pryanik-gold font-bold">◆</span>
+              <span>Сортируйте всех пушистиков по нужным цветам и открывайте новые уровни</span>
             </li>
           </ul>
         </div>
@@ -1106,74 +1197,80 @@
       document.querySelectorAll('.reveal-on-scroll').forEach((el) => observer.observe(el));
     }
 
+    // Генерация падающих разноцветных котошариков (по референсу игры) на фоне секции
+    function initCatBallsRain() {
+      const container = document.getElementById('cat-balls-rain');
+      if (!container) return;
+
+      const palette = [
+        { fill: '#4ADE80', ear: '#22C55E', stroke: '#14532D' }, // зелёный
+        { fill: '#A855F7', ear: '#9333EA', stroke: '#581C87' }, // фиолетовый
+        { fill: '#FB923C', ear: '#F97316', stroke: '#7C2D12' }, // оранжевый
+        { fill: '#F472B6', ear: '#EC4899', stroke: '#831843' }, // розовый
+        { fill: '#F87171', ear: '#EF4444', stroke: '#7F1D1D' }, // красный
+        { fill: '#E879F9', ear: '#D946EF', stroke: '#701A75' }, // фуксия
+        { fill: '#60A5FA', ear: '#3B82F6', stroke: '#1E3A8A' }  // синий
+      ];
+
+      // Разные мордочки котиков: обычные глазки, жмурки ^_^ и улыбка
+      const faces = [
+        `<circle cx="30" cy="44" r="4.2" fill="#18181B"/><circle cx="28.6" cy="42.5" r="1.3" fill="#FFFFFF"/>
+         <circle cx="50" cy="44" r="4.2" fill="#18181B"/><circle cx="48.6" cy="42.5" r="1.3" fill="#FFFFFF"/>
+         <path d="M35 51 Q38 55 40 52 Q42 55 45 51" fill="none" stroke="#18181B" stroke-width="2.6" stroke-linecap="round"/>`,
+        `<path d="M24 44 Q29 38 34 44" fill="none" stroke="#18181B" stroke-width="3" stroke-linecap="round"/>
+         <path d="M46 44 Q51 38 56 44" fill="none" stroke="#18181B" stroke-width="3" stroke-linecap="round"/>
+         <path d="M35 51 Q38 55 40 52 Q42 55 45 51" fill="none" stroke="#18181B" stroke-width="2.6" stroke-linecap="round"/>`,
+        `<circle cx="30" cy="43" r="4" fill="#18181B"/><circle cx="50" cy="43" r="4" fill="#18181B"/>
+         <path d="M37 49 L40 52 L43 49" fill="none" stroke="#18181B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`
+      ];
+
+      const isMobile = window.innerWidth < 640;
+      const count = isMobile ? 12 : 22;
+
+      for (let i = 0; i < count; i++) {
+        const color = palette[i % palette.length];
+        const face = faces[i % faces.length];
+        const size = Math.round((isMobile ? 42 : 48) + Math.random() * 24);
+        const left = (Math.random() * 94 + 1).toFixed(1);
+        const duration = (7.5 + Math.random() * 7.5).toFixed(2);
+        const delay = (-Math.random() * 14).toFixed(2);
+        const startRot = Math.round(Math.random() * 60 - 30);
+        const endRot = startRot + (Math.random() > 0.5 ? 220 : -220);
+        const driftX = Math.round(Math.random() * 60 - 30);
+
+        const el = document.createElement('div');
+        el.className = 'falling-cat-ball';
+        el.style.left = `${left}%`;
+        el.style.width = `${size}px`;
+        el.style.height = `${size}px`;
+        el.style.animationDuration = `${duration}s`;
+        el.style.animationDelay = `${delay}s`;
+        el.style.setProperty('--start-rot', `${startRot}deg`);
+        el.style.setProperty('--end-rot', `${endRot}deg`);
+        el.style.setProperty('--drift-x', `${driftX}px`);
+
+        el.innerHTML = `
+          <svg viewBox="0 0 80 80" class="w-full h-full">
+            <path d="M18 33 L13 10 L35 23 Z" fill="${color.ear}" stroke="${color.stroke}" stroke-width="3.2" stroke-linejoin="round"/>
+            <path d="M62 33 L67 10 L45 23 Z" fill="${color.ear}" stroke="${color.stroke}" stroke-width="3.2" stroke-linejoin="round"/>
+            <rect x="11" y="22" width="58" height="47" rx="22" fill="${color.fill}" stroke="${color.stroke}" stroke-width="3.2"/>
+            <ellipse cx="26" cy="30" rx="8" ry="3.2" fill="#FFFFFF" opacity="0.28"/>
+            ${face}
+          </svg>
+        `;
+        container.appendChild(el);
+      }
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       initAboutThreeStars();
       initCursorTrail();
       initMagneticButtons();
       initMobileInteractions();
+      initCatBallsRain();
 
-      // Интерактивные стики и 3D-наклон главного джойстика (мышь + палец)
-      const heroSection = document.getElementById('home');
-      const tiltWrapper = document.getElementById('gamepad-tilt-wrapper');
-      const stickLeft = document.getElementById('gamepad-stick-left');
-      const stickRight = document.getElementById('gamepad-stick-right');
-
-      const moveSticks = (clientX, clientY) => {
-        if (!stickLeft || !stickRight || !tiltWrapper) return;
-        const rect = tiltWrapper.getBoundingClientRect();
-        if (!rect || rect.width === 0) return;
-
-        const centerX = rect.left + rect.width / 2;
-        const centerY = rect.top + rect.height / 2;
-        const dx = clientX - centerX;
-        const dy = clientY - centerY;
-        const angle = Math.atan2(dy, dx);
-        const maxOffset = 9.5;
-        const distance = Math.min(maxOffset, Math.hypot(dx, dy) / 26);
-
-        const stickX = (Math.cos(angle) * distance).toFixed(2);
-        const stickY = (Math.sin(angle) * distance).toFixed(2);
-        const transformVal = `translate(${stickX}px, ${stickY}px)`;
-
-        stickLeft.style.transform = transformVal;
-        stickRight.style.transform = transformVal;
-      };
-
-      window.addEventListener('mousemove', (e) => {
-        moveSticks(e.clientX, e.clientY);
-      }, { passive: true });
-      window.addEventListener('touchmove', (e) => {
-        if (e.touches && e.touches[0]) moveSticks(e.touches[0].clientX, e.touches[0].clientY);
-      }, { passive: true });
-
-      const tiltHero = (clientX, clientY) => {
-        if (!heroSection || !tiltWrapper) return;
-        const rect = heroSection.getBoundingClientRect();
-        const normX = ((clientX - rect.left) / rect.width - 0.5) * 2;
-        const normY = ((clientY - rect.top) / rect.height - 0.5) * 2;
-        const rotateY = normX * 11;
-        const rotateX = -normY * 9;
-        tiltWrapper.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale(1.02)`;
-      };
-
-      if (heroSection && tiltWrapper) {
-        heroSection.addEventListener('mousemove', (e) => {
-          tiltHero(e.clientX, e.clientY);
-        }, { passive: true });
-        heroSection.addEventListener('mouseleave', () => {
-          tiltWrapper.style.transform = 'rotateX(0deg) rotateY(0deg) scale(1)';
-        });
-        heroSection.addEventListener('touchmove', (e) => {
-          if (e.touches && e.touches[0]) tiltHero(e.touches[0].clientX, e.touches[0].clientY);
-        }, { passive: true });
-        heroSection.addEventListener('touchend', () => {
-          tiltWrapper.style.transform = 'rotateX(0deg) rotateY(0deg) scale(1)';
-        }, { passive: true });
-      }
-
-      // Подсветка активного пункта меню при скролле
-      const navLinks = document.querySelectorAll('.nav-pill-link');
-      const sectionIds = ['home', 'projects', 'web-games', 'about', 'community'];
+      const navLinks = Array.from(document.querySelectorAll('.nav-pill-link'));
+      const sectionIds = navLinks.map((link) => link.getAttribute('data-nav-target')).filter(Boolean);
       const sections = sectionIds.map((id) => document.getElementById(id)).filter(Boolean);
 
       function setActiveNavLink(activeId) {
